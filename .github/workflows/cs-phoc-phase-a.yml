@@ -30,7 +30,7 @@ jobs:
               assert not legacy.search(text), f"Historical stage label in {document}"
               for link in re.findall(r"\]\(([^)]+)\)", text):
                   target = link.split("#", 1)[0].strip()
-                  if target.endswith(".md") and not (document.parent / target).is_file():
+                  if target.endswith(".md") and "://" not in target and not (document.parent / target).is_file():
                       raise AssertionError(f"Broken documentation link in {document}: {link}")
 
           landing = Path("cs-phoc/validation/README.md").read_text(encoding="utf-8")
