@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """External CS-PHOC validation runner; never placed inside a FAIRmorph project.
 
-Requires the pinned FAIRmorph Engine and Polars. The rule file carries 23
-AI-assisted field suggestions, all `unresolved` and unconfirmed. The runner
-confirms only the technical rule set (unpivot, omit empty cells, join); it
-confirms no field meaning and creates no scientific approval.
+Requires the pinned FAIRmorph Engine and Polars. The rule file defines 23
+fields: descriptions are AI-assisted, data types, missing values and the
+meaning of zero follow the CS-PHOC data README. The runner checks that the
+Engine refuses the RUN until the fields are confirmed, then confirms the rule
+file as a whole under an automated test identity. This is a test confirmation,
+not a scientific approval: it lets the Engine apply the field definitions to the
+real data so that typed reading and the field audit are checked.
 """
 import argparse
 import json
@@ -16,11 +19,17 @@ import polars as pl
 from fairmorph_engine.core.project import initialize_project, import_resource, register_package
 from fairmorph_engine.core.pipeline_run import register_pipeline
 from fairmorph_engine.core.project_execution import select_project_rules, execute_project_run
-from fairmorph_engine.core.rules import approval_status, confirm
+from fairmorph_engine.core.rules import ApprovalRequired, approval_status, confirm
 from fairmorph_engine.core.export import verify_project
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "cs-phoc"
+# An automated test identity, not a person: the confirmation is not a scientific approval.
+CATEGORIES = [
+    "ad_female_count", "ad_male_count", "ad_unk_count", "juv_female_count", "juv_male_count",
+    "juv_unk_count", "pup_count", "unk_female_count", "unk_male_count", "unk_unk_count",
+]
+CONFIRMED_BY = "fairmorph-validations (automated test confirmation, not a scientific approval)"
 
 
 def main():
@@ -65,19 +74,30 @@ def main():
     shutil.copyfile(REFERENCE / "configurations/drafts/dataset-metadata.json", drafts / "dataset-metadata.json")
     sha = register_pipeline(project, template)["rules_sha256"]
     suggested = [f for f in template["fields"] if f["fairmorph"].get("suggestion", {}).get("origin") == "ai_assistance"]
-    assert len(template["fields"]) == len(suggested) == 23, "Expected 23 AI-assisted field suggestions"
-    assert all(f["fairmorph"]["status"] == "unresolved" for f in suggested), "AI suggestions must stay unresolved"
-    approval = confirm(project, sha, "fairmorph-validations (automated technical check)")
-    assert approval["rule_set"]["confirmation"] is not None, approval["rule_set"]
-    assert all(f["confirmation"] is None and not f["used_by"] for f in approval["fields"]), "A field was confirmed or used"
+    assert len(template["fields"]) == len(suggested) == 23, "Expected 23 AI-assisted field definitions"
+    assert all(f["fairmorph"]["status"] == "defined" for f in suggested), "Expected 23 defined fields"
     select_project_rules(project, sha)
+    # Nothing runs before a confirmation (spec 5.3 (4)).
+    try:
+        execute_project_run(project)
+    except ApprovalRequired as refused:
+        assert "rule set" in str(refused) and "counts/pup_count" in str(refused), refused
+    else:
+        raise AssertionError("The Engine ran an unconfirmed rule file")
+    assert not (project / "runs").exists() or not any(
+        p for p in (project / "runs").iterdir() if not p.name.startswith(".")
+    ), "A refused RUN must not publish anything"
+    approval = confirm(project, sha, CONFIRMED_BY)
+    assert approval["rule_set"]["confirmation"]["confirmed_by"] == CONFIRMED_BY, approval["rule_set"]
+    assert all(f["confirmation"]["confirmed_by"] == CONFIRMED_BY for f in approval["fields"])
     run = execute_project_run(project)
     verification = verify_project(project)
 
     output = project / "runs" / run["run_id"] / "outputs/counts_with_events.parquet"
     table = pl.read_parquet(output)
-    # Mixed CSV columns become strings during unpivot: cast only for independent numeric checks.
-    count_values = table["count_value"].cast(pl.Int64, strict=True)
+    # The confirmed integer fields are read as integers by the Engine.
+    assert table["count_value"].dtype == pl.Int64, table["count_value"].dtype
+    count_values = table["count_value"]
     checks = baseline["checks"]
     observed = {
         "long_rows": table.height,
@@ -98,8 +118,16 @@ def main():
     assert verification["source_objects"] == 2, verification
     assert len(virtual["resources"]) == 2
     summary = json.loads((project / "runs" / run["run_id"] / "audit/summary.json").read_text(encoding="utf-8"))
-    assert len(summary["fields"]) == 23 and not any(f["confirmed"] for f in summary["fields"]), summary["fields"]
+    fields = {f["key"]: f for f in summary["fields"]}
+    assert len(fields) == 23 and all(f["confirmed"] for f in fields.values()), summary["fields"]
     assert approval_status(project, sha)["fields"] == approval["fields"]
+    # Every original cell matches its documented type; nothing is changed, rejected or out of limits.
+    assert summary["counts"] == {"changed": 0, "rejected": 0, "finding": 0}, summary["counts"]
+    assert all(f["read"] == f["missing"] + f["valid"] for f in fields.values())
+    category_missing = sum(fields[f"counts/{c}"]["missing"] for c in CATEGORIES)
+    assert category_missing == checks["empty_count_cells"], category_missing
+    assert fields["counts/pup_count"]["missing"] == 200, fields["counts/pup_count"]
+    assert fields["counts/total_count"]["missing"] == 0, fields["counts/total_count"]
 
     evidence = {
         "phase": "A",
@@ -110,8 +138,11 @@ def main():
         "source_resource_ids": {role: item["resource_id"] for role, item in imported.items()},
         "package_id": virtual["package_id"],
         "rules_sha256": sha,
-        "suggested_fields": len(suggested),
-        "confirmed_fields": 0,
+        "defined_fields": len(suggested),
+        "test_confirmed_fields": len(approval["fields"]),
+        "field_confirmation": CONFIRMED_BY,
+        "audit_counts": summary["counts"],
+        "missing_category_cells": category_missing,
         "run_id": run["run_id"],
         **observed,
         "verified": verification["status"],

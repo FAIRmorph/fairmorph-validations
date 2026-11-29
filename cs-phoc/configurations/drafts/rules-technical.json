@@ -1,6 +1,6 @@
 {
   "schema_version": "fairmorph.rules/1",
-  "title": "CS-PHOC technical validation",
+  "title": "CS-PHOC validation",
   "resources": {
     "events": {
       "resource_id": "REPLACE_WITH_IMPORTED_EVENTS_RESOURCE_ID",
@@ -19,7 +19,7 @@
       "description": "Text identifier for one source survey window and the key linking count records to the corresponding survey context.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Source identifier; not the publication eventID. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'All key values are character strings'.",
         "suggestion": {
@@ -35,7 +35,7 @@
       "description": "Field-season designation as represented in the original source data.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Preserve original text; do not infer a single calendar year. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'A character string of the field season name'.",
         "suggestion": {
@@ -51,7 +51,7 @@
       "description": "First calendar date of the reported survey window.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Literal CSV header differs from census_start_date in the source README. Data type date: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) describes it as 'The date of the beginning of the census' (README name: census_start_date).",
         "suggestion": {
@@ -67,7 +67,7 @@
       "description": "Last calendar date of the reported survey window.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Literal CSV header differs from census_end_date in the source README. Data type date: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) describes it as 'The date the census was completed' (README name: census_end_date).",
         "suggestion": {
@@ -83,7 +83,7 @@
       "description": "Number of calendar dates included in the reported survey window, counting both the start and end dates.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Source-derived: all 322 values equal end minus start plus one day. The README documents a conflicting shorthand; no assertion about field-hours or actual effort. Data type integer: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) describes it as 'The number of days of the census'; the type is derived from this description, not stated.",
         "suggestion": {
@@ -99,7 +99,7 @@
       "description": "Boolean indicator stating whether Punta San Telmo was surveyed during this source survey window.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. FALSE does not imply species absence. Data type boolean: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'A boolean flag'.",
         "suggestion": {
@@ -115,7 +115,7 @@
       "description": "Source research-program label for the survey window, recorded as INACH or USAMLR.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Identifies a program, not an individual surveyor. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'A character string indicating the research program'.",
         "suggestion": {
@@ -131,7 +131,7 @@
       "description": "Text identifier uniquely identifying one standardized source count record.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Not the publication occurrenceID. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'character'.",
         "suggestion": {
@@ -147,7 +147,7 @@
       "description": "Text reference to the corresponding source survey window in events.event_id.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Validated source-key relationship; not an approved semantic Entity relation. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'character'.",
         "suggestion": {
@@ -163,7 +163,7 @@
       "description": "Original source location-group label to which this count record belongs.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Core census locations is an aggregate area, not a single point geometry. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'character'.",
         "suggestion": {
@@ -179,7 +179,7 @@
       "description": "Scientific species name exactly as represented in the source CSV.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. No inferred current taxonomic authority or WoRMS identifier. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'character'.",
         "suggestion": {
@@ -195,7 +195,7 @@
       "description": "Common species name exactly as represented in the source CSV.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. No additional vernacular-name normalization claimed. Data type string: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'character'.",
         "suggestion": {
@@ -211,7 +211,7 @@
       "description": "Source-provided derived sum of the ten component count categories for this survey window, location group and species.",
       "missingValues": [],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "zero_meaning": "not_applicable",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Not an eleventh independent measurement. Blank components are not retrospectively recorded as zero. Data type integer: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) states 'integer'.",
         "suggestion": {
@@ -229,7 +229,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -251,7 +251,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -273,7 +273,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -295,7 +295,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -317,7 +317,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -339,7 +339,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -361,7 +361,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -383,7 +383,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -405,7 +405,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -427,7 +427,7 @@
         ""
       ],
       "fairmorph": {
-        "status": "unresolved",
+        "status": "defined",
         "counting_unit": "individual",
         "zero_meaning": "true_zero",
         "missing_meanings": {
@@ -474,7 +474,24 @@
         "value": "count_value"
       },
       "purpose": "One row per count cell: the count type and its value, with the count and event identifiers.",
-      "uses": []
+      "uses": [
+        "counts/count_id",
+        "counts/event_id",
+        "counts/location",
+        "counts/species",
+        "counts/species_common",
+        "counts/total_count",
+        "counts/ad_female_count",
+        "counts/ad_male_count",
+        "counts/ad_unk_count",
+        "counts/juv_female_count",
+        "counts/juv_male_count",
+        "counts/juv_unk_count",
+        "counts/pup_count",
+        "counts/unk_female_count",
+        "counts/unk_male_count",
+        "counts/unk_unk_count"
+      ]
     },
     {
       "id": "omit_unrecorded_counts",
@@ -491,7 +508,18 @@
         }
       },
       "purpose": "Leave out empty count cells; the dataset documentation states that an empty cell means no count was recorded.",
-      "uses": []
+      "uses": [
+        "counts/ad_female_count",
+        "counts/ad_male_count",
+        "counts/ad_unk_count",
+        "counts/juv_female_count",
+        "counts/juv_male_count",
+        "counts/juv_unk_count",
+        "counts/pup_count",
+        "counts/unk_female_count",
+        "counts/unk_male_count",
+        "counts/unk_unk_count"
+      ]
     },
     {
       "id": "attach_event_context",
@@ -510,7 +538,10 @@
         "require_match": true
       },
       "purpose": "Attach the survey event of each count.",
-      "uses": []
+      "uses": [
+        "counts/event_id",
+        "events/event_id"
+      ]
     }
   ],
   "outputs": [

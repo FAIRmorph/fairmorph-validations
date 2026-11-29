@@ -84,7 +84,7 @@ def source_resources(project, cfg):
 
 
 def validate_field_suggestions(project, run_id, resources):
-    """The RUN's rule file carries 23 AI-assisted field suggestions, none confirmed."""
+    """The RUN applied 23 field definitions confirmed only by the automated test identity."""
     run_dir, manifest = verified_run(project, run_id)
     rules = load_json(run_dir / "configuration.snapshot.json")
     for role in ("events", "counts"):
@@ -92,15 +92,21 @@ def validate_field_suggestions(project, run_id, resources):
             raise ValueError(f"Rule file binds to a different {role} resource")
     fields = rules["fields"]
     if len(fields) != 23 or any(
-        f["fairmorph"]["status"] != "unresolved"
+        f["fairmorph"]["status"] != "defined"
         or f["fairmorph"].get("suggestion", {}).get("origin") != "ai_assistance"
         or "AI Description — added by FAIRmorph" not in f["fairmorph"].get("basis", "")
+        or "CS-PHOC data README" not in f["fairmorph"].get("basis", "")
         for f in fields
     ):
-        raise ValueError("Expected 23 unresolved, AI-assisted field suggestions")
+        raise ValueError("Expected 23 defined fields with AI-assisted descriptions and documented types")
     approval = load_json(run_dir / "inputs.snapshot.json")["approval"]
-    if any(f["confirmation"] is not None for f in approval["fields"]):
-        raise ValueError("A field suggestion is confirmed; do not treat it as an unreviewed suggestion")
+    confirmations = [approval["rule_set"]] + approval["fields"]
+    if any(
+        item["confirmation"] is None
+        or not item["confirmation"]["confirmed_by"].startswith("fairmorph-validations (automated test confirmation")
+        for item in confirmations
+    ):
+        raise ValueError("Expected only automated test confirmations; a person's confirmation is not a test fixture")
     return manifest["configuration_sha256"]
 
 
@@ -366,7 +372,8 @@ def main():
             "export_formats": ["dwca/1", "pangaea-preparation-tsv", "geojson/rfc7946"],
             "source_run_id": args.run_id, "run_manifest_sha256": run_sha,
             "rules_sha256": rules_sha,
-            "unconfirmed_field_suggestions": 23,
+            "test_confirmed_fields": 23,
+            "field_confirmation": "automated test confirmation, not a scientific approval",
             "projection_config_sha256": sha(CONFIG_PATH),
             "source_resource_ids": {role: r["id"] for role, r in resources.items()},
             "source_sha256": cfg["source_sha256"],
