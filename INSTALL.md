@@ -16,7 +16,7 @@ python -m venv .venv
 source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout 5d459f3447f1bc8482be2a470bd25fb6e749e094
+git -C dependencies/fairmorph-engine checkout ed16a5bd7fd8782b82b219db29eb4253a2f13d4a
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
 python -m pip install -e dependencies/fairmorph-engine
