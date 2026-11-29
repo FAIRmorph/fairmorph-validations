@@ -1,5 +1,6 @@
 {
-  "schema_version": "fairmorph.pipeline/1",
+  "schema_version": "fairmorph.rules/1",
+  "title": "CS-PHOC technical validation",
   "resources": {
     "events": {
       "resource_id": "REPLACE_WITH_IMPORTED_EVENTS_RESOURCE_ID",
@@ -10,6 +11,7 @@
       "format": "csv"
     }
   },
+  "fields": [],
   "steps": [
     {
       "id": "unpivot_explicit_counts",
@@ -41,7 +43,9 @@
         ],
         "variable": "count_type",
         "value": "count_value"
-      }
+      },
+      "purpose": "One row per count cell: the count type and its value, with the count and event identifiers.",
+      "uses": []
     },
     {
       "id": "omit_unrecorded_counts",
@@ -56,7 +60,9 @@
           "op": "is_not_null",
           "value": null
         }
-      }
+      },
+      "purpose": "Leave out empty count cells; the dataset documentation states that an empty cell means no count was recorded.",
+      "uses": []
     },
     {
       "id": "attach_event_context",
@@ -73,7 +79,9 @@
         "cardinality": "m:1",
         "preserve_left_rows": true,
         "require_match": true
-      }
+      },
+      "purpose": "Attach the survey event of each count.",
+      "uses": []
     }
   ],
   "outputs": [

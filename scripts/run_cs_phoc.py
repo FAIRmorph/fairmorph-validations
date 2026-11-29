@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""External v0.13 reference validation runner; never placed inside a FAIRmorph project.
+"""External CS-PHOC validation runner; never placed inside a FAIRmorph project.
 
-Requires the pinned FAIRmorph Engine and Polars; no scientific approvals are created.
+Requires the pinned FAIRmorph Engine and Polars. The runner confirms only the
+technical rule set (unpivot, omit empty cells, join); it confirms no field meaning
+and creates no scientific approval.
 """
 import argparse
 import json
@@ -12,7 +14,8 @@ from pathlib import Path
 import polars as pl
 from fairmorph_engine.core.project import initialize_project, import_resource, register_package
 from fairmorph_engine.core.pipeline_run import register_pipeline
-from fairmorph_engine.core.project_execution import select_project_pipeline, execute_project_run
+from fairmorph_engine.core.project_execution import select_project_rules, execute_project_run
+from fairmorph_engine.core.rules import confirm
 from fairmorph_engine.core.export import verify_project
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,23 +47,24 @@ def main():
             raise ValueError(f"Upstream source identity mismatch: {relative} ({actual})")
         sources[role] = source
 
-    initialize_project(project, "CS-PHOC reference (v0.13)")
+    initialize_project(project, "CS-PHOC reference")
     imported = {role: import_resource(project, source, role) for role, source in sources.items()}
     virtual = register_package(project, "cs-phoc-manuscript-sources", imported)
 
     drafts = project / "configurations/drafts"
     drafts.mkdir(parents=True, exist_ok=True)
     template = json.loads(
-        (REFERENCE / "configurations/drafts/pipeline-technical.json").read_text(encoding="utf-8")
+        (REFERENCE / "configurations/drafts/rules-technical.json").read_text(encoding="utf-8")
     )
     for role, item in imported.items():
         template["resources"][role]["resource_id"] = item["resource_id"]
-    (drafts / "pipeline-technical.json").write_text(
+    (drafts / "rules-technical.json").write_text(
         json.dumps(template, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     shutil.copyfile(REFERENCE / "configurations/drafts/dataset-metadata.json", drafts / "dataset-metadata.json")
-    sha = register_pipeline(project, template)["pipeline_sha256"]
-    select_project_pipeline(project, sha)
+    sha = register_pipeline(project, template)["rules_sha256"]
+    confirm(project, sha, "fairmorph-validations (automated technical check)")
+    select_project_rules(project, sha)
     run = execute_project_run(project)
     verification = verify_project(project)
 
@@ -96,7 +100,7 @@ def main():
         "source_sha256": {role: item["sha256"] for role, item in imported.items()},
         "source_resource_ids": {role: item["resource_id"] for role, item in imported.items()},
         "package_id": virtual["package_id"],
-        "pipeline_sha256": sha,
+        "rules_sha256": sha,
         "run_id": run["run_id"],
         **observed,
         "verified": verification["status"],

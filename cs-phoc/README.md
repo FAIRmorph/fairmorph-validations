@@ -8,7 +8,7 @@ The original [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc/tree/64f0b77
 
 | Path | Purpose |
 | --- | --- |
-| `configurations/drafts/pipeline-technical.json` | Generic Engine pipeline template. Resource IDs are placeholders until assigned by actual import. |
+| `configurations/drafts/rules-technical.json` | Engine rule file with the technical steps only; no field definitions. Resource IDs are placeholders until assigned by actual import. |
 | `configurations/drafts/dataset-metadata.json` | Unapproved dataset metadata draft. |
 | `configurations/drafts/source-field-definitions.ai-fairmorph.json` | 23 English AI-assisted source-field descriptions with limitations. **Drafts, not reviewed or approved.** |
 | [Test export specification](validation/TEST-EXPORTS.md) | CS-PHOC-specific Event/Occurrence, TSV and GeoJSON transformation rules and technical limitations. |

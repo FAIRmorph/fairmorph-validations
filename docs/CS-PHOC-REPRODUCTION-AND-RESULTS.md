@@ -75,7 +75,7 @@ FAIRmorph Workbench: NOT invoked or validated by this chain.
 | File or directory | What it is | Is it authoritative? |
 | --- | --- | --- |
 | `cs-phoc/validation/source-baseline.json` | Independent expected counts, pinned upstream revision and source Git blob IDs | **Reference expectations**, not an Engine output |
-| `cs-phoc/configurations/drafts/pipeline-technical.json` | Generic Engine pipeline template with placeholder resource IDs | **Template**; runner substitutes actual Engine IDs |
+| `cs-phoc/configurations/drafts/rules-technical.json` | Engine rule file (technical steps only, no field definitions) with placeholder resource IDs | **Template**; runner substitutes actual Engine IDs |
 | `cs-phoc/configurations/drafts/dataset-metadata.json` | Proposed dataset title/metadata | **Unapproved draft** |
 | `cs-phoc/configurations/drafts/source-field-definitions.ai-fairmorph.json` | 23 English source-field interpretations, with provenance and caveats | **AI-assisted PoC drafts**, not author-reviewed or formally approved |
 | [Dataset-specific test export rules](../cs-phoc/validation/TEST-EXPORTS.md) | Bounded rules for site split, ten categories, IDs, representative coordinates and target formats | **Dataset-specific configuration**, not a general Engine contract |
@@ -98,7 +98,7 @@ These commands are designed for a **fresh clone**. Use Bash in a shell with `pyt
 mkdir -p dependencies
 
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout 4244dca408dad20c184e3da08f1b785d35db33e4
+git -C dependencies/fairmorph-engine checkout 0cd0500eaf827e5fb5335cedb89da5cea865ba99
 
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
