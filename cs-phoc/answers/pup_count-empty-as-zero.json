@@ -1,0 +1,22 @@
+{
+  "resource": "counts",
+  "name": "pup_count",
+  "type": "integer",
+  "description": "Aggregate count of pups (young of the year, less than one year old) of any sex.",
+  "constraints": {
+    "minimum": 0
+  },
+  "missingValues": [],
+  "fairmorph": {
+    "status": "defined",
+    "counting_unit": "individual",
+    "zero_meaning": "absence",
+    "conversions": {
+      "": {
+        "value": 0,
+        "meaning": "No pups present."
+      }
+    },
+    "basis": "Alternative answer for the test, against the CS-PHOC data README: an empty cell is read as no pups present. It shows that a different answer changes exactly the cells it concerns, each one recorded in the audit."
+  }
+}

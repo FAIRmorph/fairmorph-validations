@@ -1,0 +1,21 @@
+{
+  "resource": "counts",
+  "name": "pup_count",
+  "type": "integer",
+  "description": "Aggregate count of pups (young of the year, less than one year old) of any sex.",
+  "constraints": {
+    "minimum": 0
+  },
+  "missingValues": [
+    ""
+  ],
+  "fairmorph": {
+    "status": "defined",
+    "counting_unit": "individual",
+    "zero_meaning": "absence",
+    "missing_meanings": {
+      "": "No pup count recorded."
+    },
+    "basis": "Answer taken from the CS-PHOC data README (data/manuscript/README.md at 64f0b77): 'pup_count: integer; Aggregate count of pups (young of the year, less than one year old) of any sex' and 'All count data in this file are explicit, meaning that each record has a numeric value if and only if a count of that species/count type was conducted, and a blank (i.e., NA) if no data were recorded.'"
+  }
+}

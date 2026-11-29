@@ -1,38 +1,33 @@
-# Installation and reproduction
+# Installation
 
-> **Prototype Fund (Germany) · Proof of concept — not production software.** FAIRmorph is an experimental open-source project for Germany's [Prototype Fund](https://prototypefund.de/). This repository contains **dataset-specific technical validation**, not a general publishing application, a scientifically approved dataset or a substitute for publisher review.
+> **Proof of concept** for Germany's [Prototype Fund](https://prototypefund.de/). This repository holds a dataset-specific validation, not end-user software.
 
 ## Requirements
 
-- Python **3.11+**, Git and `pip`.
-- Network access to clone the public original CS-PHOC research and the pinned FAIRmorph Engine revision.
-- A writable folder for generated evidence; source CSVs and generated output packages are **not bundled** in this repository.
+- Python 3.11 or later, Git and `pip`
+- Network access to clone the FAIRmorph Engine and the CS-PHOC repository at their pinned revisions
 
-These are **development and scientific-reproduction instructions**, not an end-user installation. No GUI is needed.
+## Set up
 
-## Obtain pinned dependencies
-
-From the root of a clone of this validations repository:
+From the root of a clone of this repository:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
-# Windows PowerShell instead: .venv\Scripts\Activate.ps1
+source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 
-mkdir -p dependencies
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout 0249385abcd68951744480a2f665c74f466c8720
-
+git -C dependencies/fairmorph-engine checkout 5d459f3447f1bc8482be2a470bd25fb6e749e094
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
-
 python -m pip install -e dependencies/fairmorph-engine
 ```
 
-## Reproduce and audit
+The Engine revision is the one named in [`ENGINE_REVISION`](ENGINE_REVISION); the workflow reads the same file.
 
-The authoritative [CS-PHOC reproduction and results guide](docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md) gives the exact run, dataset-specific export and independent audit commands, including the expected values and limits. Follow those instructions in **new, nonexistent** output directories.
+## Run
 
-For automated coverage, see [FAIRmorph validation runs](https://github.com/FAIRmorph/fairmorph-validations/actions) and the [validation results overview](cs-phoc/validation/README.md). A passing technical audit does **not** establish scientific approval or production readiness; the test exports remain `publication_ready: false`.
+```bash
+python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
+```
 
-The separate [FAIRmorph Workbench](https://github.com/FAIRmorph/fairmorph-workbench) is not part of this automated test.
+The [reproduction guide](docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md) explains each check and the report. Generated projects and reports stay in `validation-output/`, which is not committed.

@@ -1,0 +1,40 @@
+{
+  "upstream": {
+    "repository": "https://github.com/us-amlr/cs-phoc",
+    "commit": "64f0b77e631c711c681306bbb56a7636ae91a471",
+    "inputs": {
+      "events": {
+        "path": "data/manuscript/cs-phoc-events.csv",
+        "git_blob_sha1": "d129fa00d10fa11caf5f2f0481681ea5c22cb8a6",
+        "sha256": "4362ae650cb72cc74901f7719920db5c8bbcfdc2ee09842595d04bf5e587bddc",
+        "example_copy": "example/cs-phoc-events.csv"
+      },
+      "counts": {
+        "path": "data/manuscript/cs-phoc-counts.csv",
+        "git_blob_sha1": "d81e36792cad4de0108f7d0bcd0cef4e89d103a0",
+        "sha256": "be4a28aa5036dea103e9e6bbc6af5fef13d80354ef2750e0960bf78e320c3545",
+        "example_copy": "example/cs-phoc-counts.csv"
+      }
+    },
+    "authors_darwin_core_tables": {
+      "event": {
+        "path": "data/dwca/event.txt",
+        "git_blob_sha1": "0a74024100e2254d7b038dbb0f6600e1ae9f2013"
+      },
+      "occurrence": {
+        "path": "data/dwca/occurrence.txt",
+        "git_blob_sha1": "f89ce46fa7669695b50857eb7d5c5fe75af9bf79"
+      }
+    }
+  },
+  "published_archive": {
+    "citation": "Woodman S M, Borras-Chavez R, Goebel M E, Torres D, Aguayo A, Krause D J (2026). CS-PHOC: weekly census counts of Southern Ocean phocids at Cape Shirreff, Livingston Island. Version 2.4. SCAR - AntOBIS. Samplingevent dataset. https://doi.org/10.48361/gklk1u",
+    "doi": "https://doi.org/10.48361/gklk1u",
+    "version": "2.4",
+    "url": "https://ipt-obis.gbif.us/archive.do?r=usamlr_cs-phoc&v=2.4",
+    "retrieved": "2026-11-29",
+    "path": "reference/ipt-v2.4/dwca.zip",
+    "sha256": "9e9002b79c82926e310960ba334b7f591021d8a3258cf964391d00497044dfb2",
+    "licence": "CC0-1.0"
+  }
+}

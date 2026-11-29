@@ -1,26 +1,26 @@
-# Third-party data, licenses and scientific attribution
+# Third-party data, licences and attribution
 
-## FAIRmorph Validation Project
+## This repository
 
-Original validation scripts, technical configurations and original documentation created in this repository are made available under **Apache License, Version 2.0**, as recorded in the root [LICENSE](LICENSE).
+Validation code, rule files, answers and documentation written for this repository are licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)). This does not change the licence of the third-party data below.
 
-This license **does not supersede** the licenses or provenance of third-party materials referenced or redistributed in future.
+## CS-PHOC data
 
-## CS-PHOC — upstream research data
+- Dataset: Woodman S M, Borras-Chavez R, Goebel M E, Torres D, Aguayo A, Krause D J (2026). *CS-PHOC: weekly census counts of Southern Ocean phocids at Cape Shirreff, Livingston Island.* Version 2.4. SCAR - AntOBIS. https://doi.org/10.48361/gklk1u
+- Publication: Woodman, S.M. et al. CS-PHOC: weekly census counts of Southern Ocean phocids at Cape Shirreff, Livingston Island. *Sci Data* 11, 895 (2024). https://doi.org/10.1038/s41597-024-03744-9
+- Source repository: https://github.com/us-amlr/cs-phoc, pinned at `64f0b77e631c711c681306bbb56a7636ae91a471`
+- Licence: **CC0 1.0 Universal** (https://creativecommons.org/publicdomain/zero/1.0/), as declared by the authors
 
-- Source repository: https://github.com/us-amlr/cs-phoc
-- Pinned upstream commit: `64f0b77e631c711c681306bbb56a7636ae91a471`
-- Upstream license: **CC0 1.0 Universal (CC0-1.0)**, as declared in the source repository's `LICENSE`
-- License legal code: https://creativecommons.org/publicdomain/zero/1.0/
-- Dataset DOI: https://doi.org/10.48361/gklk1u
-- Related scientific publication: https://doi.org/10.1038/s41597-024-03744-9
+This repository redistributes, unchanged:
 
-The CS-PHOC original CSV files are **not checked in here**; they are obtained from the pinned upstream source during validation. Their original CC0 declaration remains applicable. The baseline uses upstream Git object SHA-1 identifiers; the FAIRmorph Engine independently computes SHA-256 of imported file bytes. These two identifiers must never be substituted for one another.
+| File | Origin |
+| --- | --- |
+| `cs-phoc/example/cs-phoc-events.csv`, `cs-phoc/example/cs-phoc-counts.csv` | `data/manuscript/` of the source repository at the pinned commit |
+| `cs-phoc/reference/ipt-v2.4/dwca.zip` | The published Darwin Core Archive, version 2.4, from https://ipt-obis.gbif.us/archive.do?r=usamlr_cs-phoc&v=2.4, retrieved 2026-11-29; it includes the authors' metadata (`eml.xml`) |
+| `cs-phoc/dataset-metadata.json` | Title, creators, abstract and contact taken from that metadata |
 
-CC0 does not impose an attribution condition, but **scientific citation of the original dataset and publication is strongly encouraged**. Publication text, figures and other third-party content may have separate terms; check the source's specific license before copying such material.
+Checksums of all of them are in [`cs-phoc/source.json`](cs-phoc/source.json). CC0 does not require attribution, but please cite the dataset and the publication. The field descriptions, answers and the rule file in this repository were written for FAIRmorph; the CS-PHOC authors did not write, review or endorse them.
 
-## Generated evidence
+## Other datasets
 
-RUN identifiers, checksums, pipeline revisions, summaries and subsequently approved scientific contracts document the validation procedure; generation of evidence does not grant new rights to the original data or imply scientific approval by its authors. Clearly distinguish source observations from independently verified output and from curatorial approvals.
-
-For future datasets, record source URI, version/commit, checksums, license, citation and any redistribution restrictions in a dataset-specific notice. Do not assume that other datasets are CC0.
+A future dataset gets its own notice with source, version, checksums, licence, citation and any restrictions on redistribution. Do not assume that other datasets are CC0.

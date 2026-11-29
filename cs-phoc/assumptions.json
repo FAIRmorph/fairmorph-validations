@@ -1,0 +1,96 @@
+{
+  "about": "Statements by the CS-PHOC authors (quoted where marked) that FAIRmorph's results are checked against. They are not FAIRmorph rules and the Engine does not read them.",
+  "assumptions": [
+    {
+      "id": "empty-is-not-recorded",
+      "statement": "All count data in this file are explicit, meaning that each record has a numeric value if and only if a count of that species/count type was conducted, and a blank (i.e., NA) if no data were recorded.",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/data/manuscript/README.md#L27",
+      "checks": [
+        "documented_answer_keeps_empty_cells_missing",
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "zero-and-empty-checked",
+      "statement": "Count records were also checked for consistency with regards to blank versus zero entries, ensuring that patterns in the data (i.e., when a particular count column should be NA vs zero) were consistent.",
+      "quoted": true,
+      "source": "reference/ipt-v2.4/dwca.zip (eml.xml, methods)",
+      "checks": [
+        "zeros_kept_as_zero",
+        "documented_answer_keeps_empty_cells_missing"
+      ]
+    },
+    {
+      "id": "pup-count-meaning",
+      "statement": "pup_count: integer; Aggregate count of pups (young of the year, less than one year old) of any sex",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/data/manuscript/README.md#L53",
+      "checks": [
+        "documented_answer_no_changes",
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "empty-cells-dropped",
+      "statement": "filter(!is.na(individualCount))",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/R/data_to_dwca.R#L110",
+      "checks": [
+        "documented_answer_keeps_empty_cells_missing",
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "zero-is-absent",
+      "statement": "occurrenceStatus = if_else(individualCount == 0, \"absent\", \"present\")",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/R/data_to_dwca.R#L111",
+      "checks": [
+        "occurrence_status_from_zero_meaning",
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "life-stage-and-sex",
+      "statement": "Count columns are split into lifeStage (ad, juv, pup, unk: adult, juvenile, pup, unknown) and sex (female, male, unk: female, male, indeterminate); pup_count is pup, indeterminate; occurrenceID = paste(count_id, lifeStage_id, sex_id, sep = \"-\")",
+      "quoted": false,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/R/data_to_dwca.R#L103-L134",
+      "checks": [
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "census-locations",
+      "statement": "Split Core and PST locations into their own events with their own IDs",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/R/data_to_dwca.R#L26-L43",
+      "checks": [
+        "archive_equals_published"
+      ]
+    },
+    {
+      "id": "inserted-zero-rows",
+      "statement": "Insert dummy zeros data for two surveys where PST was surveyed, but no phocids were recorded so there are no survey records",
+      "quoted": true,
+      "source": "https://github.com/us-amlr/cs-phoc/blob/64f0b77e631c711c681306bbb56a7636ae91a471/R/manuscript_data.R#L101-L102",
+      "dates": [
+        "2009-11-01",
+        "2009-11-08"
+      ],
+      "location": "Punta San Telmo",
+      "checks": [
+        "inserted_zero_rows_untouched"
+      ]
+    },
+    {
+      "id": "published-from-this-commit",
+      "statement": "The published Darwin Core Archive version 2.4 holds the same records as the authors' Darwin Core tables at the pinned commit.",
+      "quoted": false,
+      "source": "https://doi.org/10.48361/gklk1u",
+      "checks": [
+        "published_archive_equals_upstream_tables"
+      ]
+    }
+  ]
+}
