@@ -14,7 +14,7 @@ The pinned original CS-PHOC tables contain **322 survey-window records** and **2
 - Treats `pup_count` as **sexes combined**, not as known or unknown individual sex.
 - Reproduces the source/publisher-style `individualCount=0` → `occurrenceStatus=absent` mapping **only for the relevant test category record**. It is not a general claim of species absence.
 
-The projection uses an explicit, dataset-specific configuration checked against the original sources. It is **not** an approved generic Engine mapping contract. The rule file holds 23 English field descriptions as **unconfirmed, AI-assisted suggestions**, not as decisions confirmed by a person or approved by the original CS-PHOC authors.
+The projection uses an explicit, dataset-specific configuration checked against the original sources. It is **not** an approved generic Engine mapping contract. The rule file holds 23 field definitions with **AI-assisted English descriptions**; they carry an automated test confirmation, not a decision confirmed by a person or approved by the original CS-PHOC authors.
 
 ## Files generated in a new local output directory
 
@@ -30,7 +30,7 @@ The Event-core / Occurrence-extension archive is validated with the Engine's exi
 
 ## What happens before a pass
 
-The exporter checks original source hashes, the unconfirmed field suggestions of the RUN's rule file, the immutable verified Engine RUN, source-to-output field values, event relationships, location properties, zero/blank handling and output counts. It writes files only into a **new, nonexistent directory** and marks the result `publication_ready: false`.
+The exporter checks original source hashes, that the RUN's 23 field definitions carry only automated test confirmations, the immutable verified Engine RUN, source-to-output field values, event relationships, location properties, zero/blank handling and output counts. It writes files only into a **new, nonexistent directory** and marks the result `publication_ready: false`.
 
 The [independent content audit](INDEPENDENT-CONTENT-AUDIT.md) checks those existing files again, against the original sources, without regenerating them. That separation is essential: **successful generation alone does not establish export-content correctness**.
 

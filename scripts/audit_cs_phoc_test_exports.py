@@ -56,12 +56,12 @@ def audit(project, directory):
     require(digest(run) == report["run_manifest_sha256"], "Changed RUN manifest")
     rules_sha = load(run)["configuration_sha256"]
     rules = load(project / "configurations/rules" / f"{rules_sha}.json")
-    require(report["rules_sha256"] == rules_sha and report["unconfirmed_field_suggestions"] == 23
+    require(report["rules_sha256"] == rules_sha and report["test_confirmed_fields"] == 23
             and len(rules["fields"]) == 23
-            and all(f["fairmorph"]["status"] == "unresolved"
+            and all(f["fairmorph"]["status"] == "defined"
                     and f["fairmorph"]["suggestion"]["origin"] == "ai_assistance"
                     for f in rules["fields"]),
-            "Rule file field suggestions do not match")
+            "Rule file field definitions do not match")
     for name, expected_sha in report["artifacts_sha256"].items():
         require(name in REQUIRED and digest(directory / name) == expected_sha,
                 f"Exported artifact modified: {name}")

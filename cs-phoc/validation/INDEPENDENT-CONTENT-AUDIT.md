@@ -6,7 +6,7 @@ Start with the [validation results overview](README.md) or the [reproduction and
 
 ## What was checked
 
-- **Provenance:** The original input hashes, verified RUN manifest, the rule file with its unconfirmed field suggestions, projection checksums and individual output file checksums.
+- **Provenance:** The original input hashes, verified RUN manifest, the rule file with its 23 test-confirmed field definitions, projection checksums and individual output file checksums.
 - **Record values:** All **16,940 nonblank source count-category cells** against both `Occurrence.csv` and `pangaea-test.tsv`. This is an exact comparison, **not just an aggregate-count test**.
 - **Zeros and blanks:** **11,599 recorded zeros** remain numeric zeros; **4,500 blank source cells** do not become fabricated category records.
 - **Identifiers and joins:** **536** distinct location-specific Events, **16,940** category Occurrences, appropriate source-derived IDs and valid Event references.
@@ -44,6 +44,6 @@ The report path must not already exist. The expected summary includes `status: p
 
 ## What this result does not establish
 
-This audit covers the **pinned data revision and these dataset-specific test outputs**. It does not prove that every recorded zero was directly observed (some may reflect upstream harmonization), that GeoJSON points locate individual animals, or that the files were accepted by GBIF or PANGAEA. The archive contains **no publication EML**. The 23 field suggestions remain unconfirmed; original data authors have not approved FAIRmorph's added interpretations. The Workbench was not part of the test.
+This audit covers the **pinned data revision and these dataset-specific test outputs**. It does not prove that every recorded zero was directly observed (some may reflect upstream harmonization), that GeoJSON points locate individual animals, or that the files were accepted by GBIF or PANGAEA. The archive contains **no publication EML**. The 23 field definitions carry only an automated test confirmation; no person and none of the original data authors have approved FAIRmorph's added interpretations. The Workbench was not part of the test.
 
 [Back to results](README.md) · [Test export formats](TEST-EXPORTS.md) · [Reproduction guide](../../docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md)

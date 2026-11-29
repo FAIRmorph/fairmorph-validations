@@ -28,7 +28,7 @@ The exports are test-only (`publication_ready: false`). Technical correctness fo
 | Layer | Provided by | Role in this test |
 | --- | --- | --- |
 | **Original CS-PHOC data** | [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc) | Two pinned, unmodified source CSVs |
-| **FAIRmorph Engine** | [Engine repository](https://github.com/FAIRmorph/fairmorph-engine) | Import, a rule file with 23 unconfirmed field suggestions, generic steps and a verified RUN |
+| **FAIRmorph Engine** | [Engine repository](https://github.com/FAIRmorph/fairmorph-engine) | Import, a rule file with 23 field definitions and generic steps, refusal of the unconfirmed rule file, typed reading with a field audit and a verified RUN |
 | **Dataset-specific code** | This repository | Test exports (DwC-A, TSV, GeoJSON) and the independent audit |
 | **FAIRmorph Workbench** | [Workbench repository](https://github.com/FAIRmorph/fairmorph-workbench) | Not part of this test |
 
@@ -49,7 +49,7 @@ A successful audit reports `status: passed`.
 
 ## AI use and licences
 
-The English field descriptions for this test were drafted with AI assistance, are labelled **"AI Description — added by FAIRmorph"** and are stored in the rule file as unconfirmed suggestions (`unresolved`, origin `ai_assistance`). The original CS-PHOC authors did not write, review or endorse them. The Engine and Workbench do not use AI to interpret data.
+The English field descriptions for this test were drafted with AI assistance, are labelled **"AI Description — added by FAIRmorph"** and are stored in the rule file with origin `ai_assistance`; data types, missing values and the meaning of zero follow the authors' data README. The test confirms them under an automated identity – an automated test confirmation, not a scientific approval. The original CS-PHOC authors did not write, review or endorse them. The Engine and Workbench do not use AI to interpret data.
 
 Validation code and documentation: [Apache 2.0](LICENSE). The CS-PHOC source data keep their [CC0 1.0](THIRD-PARTY-NOTICES.md) designation; please cite the original data and publication. Generated projects, source objects and bulk exports are not committed.
 
