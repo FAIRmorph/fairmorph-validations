@@ -8,7 +8,7 @@ This guide reruns the [CS-PHOC validation](../cs-phoc/validation/README.md) and 
 
 | Input | Revision |
 | --- | --- |
-| FAIRmorph Engine | `efdecafb1cdf11e8950a7b2cdcc6a1c43ce835be` ([`ENGINE_REVISION`](../ENGINE_REVISION)) |
+| FAIRmorph Engine | `ecb739128d5196760eef848c2f73f67859de9bbb` ([`ENGINE_REVISION`](../ENGINE_REVISION)); its dependencies from its hashed lock `requirements/runtime.txt` |
 | CS-PHOC repository | [`us-amlr/cs-phoc@64f0b77`](https://github.com/us-amlr/cs-phoc/tree/64f0b77e631c711c681306bbb56a7636ae91a471): the two input files and the authors' Darwin Core tables |
 | Published archive | CS-PHOC version 2.4, [10.48361/gklk1u](https://doi.org/10.48361/gklk1u), stored in `cs-phoc/reference/ipt-v2.4/dwca.zip` |
 
@@ -23,10 +23,11 @@ python -m venv .venv
 source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout efdecafb1cdf11e8950a7b2cdcc6a1c43ce835be
+git -C dependencies/fairmorph-engine checkout ecb739128d5196760eef848c2f73f67859de9bbb
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
-python -m pip install -e dependencies/fairmorph-engine
+python -m pip install --require-hashes --only-binary=:all: -r dependencies/fairmorph-engine/requirements/runtime.txt
+python -m pip install --no-deps -e dependencies/fairmorph-engine
 
 python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
 ```
