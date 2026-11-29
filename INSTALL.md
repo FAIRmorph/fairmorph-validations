@@ -21,7 +21,7 @@ source .venv/bin/activate
 
 mkdir -p dependencies
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout 4244dca408dad20c184e3da08f1b785d35db33e4
+git -C dependencies/fairmorph-engine checkout 0cd0500eaf827e5fb5335cedb89da5cea865ba99
 
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
