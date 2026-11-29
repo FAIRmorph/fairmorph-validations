@@ -1,0 +1,41 @@
+# Project metadata of FAIRmorph Validations. This repository is not a Python
+# package: it is neither built nor installed, and it has no versions of its own;
+# results are cited by commit. CITATION.cff and codemeta.json are generated from
+# this file, NOTICE, ENGINE_REVISION and the organisation metadata by
+# scripts/software_metadata.py in FAIRmorph/.github.
+[project]
+name = "fairmorph-validations"
+dynamic = ["version"]
+description = "Independent, reproducible tests of the FAIRmorph Engine with real research data: the published CS-PHOC files, run through the Engine with the authors' documented answers, compared with the archive the authors published."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [
+    { name = "Titus Keuler", email = "contact@fairmorph.org" }
+]
+keywords = [
+    "biodiversity-data",
+    "darwin-core",
+    "real-data-validation",
+    "reproducible-workflows",
+    "fair-data",
+]
+
+[project.urls]
+Homepage = "https://www.fairmorph.org"
+Repository = "https://github.com/fairmorph/fairmorph-validations"
+Issues = "https://github.com/fairmorph/fairmorph-validations/issues"
+
+# The CS-PHOC data in this repository keep their own licence (CC0 1.0); see
+# THIRD-PARTY-NOTICES.md.
+[tool.fairmorph.metadata]
+title = "FAIRmorph Validations"
+identifier = "org.fairmorph.validations"
+development-status = "wip"
+date-created = "2026-11-11"
+programming-languages = ["Python"]
+application-category = "Software validation with real research data"
+continuous-integration = "cs-phoc.yml"
+build-instructions = "INSTALL.md"
+documentation = "docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md"
+related-repositories = ["fairmorph-engine", "fairmorph-workbench"]
+additional-licences = ["CC0-1.0"]
