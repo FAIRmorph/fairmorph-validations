@@ -1,0 +1,81 @@
+name: CS-PHOC real-data validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout validation repository
+        uses: actions/checkout@v4
+      - name: Check public documentation
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          docs = [Path("README.md"), Path("INSTALL.md"), Path("THIRD-PARTY-NOTICES.md"),
+                  *Path("docs").rglob("*.md"), *Path("cs-phoc").rglob("*.md")]
+          files = docs + [*Path("cs-phoc").rglob("*.json"), *Path("scripts").rglob("*.py")]
+          legacy = re.compile(r"\bphase[ -]?[a-c](?:[ .-]|\b)|\b[bc][.][1-4]\b|\bc1-c4\b|\bv0[.]1[23]\b|\bRUN/2\b", re.I)
+          for document in files:
+              text = document.read_text(encoding="utf-8")
+              assert not legacy.search(text), f"Historical stage label in {document}"
+          for document in docs:
+              for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
+                  target = link.split("#", 1)[0].strip()
+                  if target and "://" not in target and not (document.parent / target).exists():
+                      raise AssertionError(f"Broken documentation link in {document}: {link}")
+          results = Path("cs-phoc/validation/README.md").read_text(encoding="utf-8")
+          for required in ("Result: passed", "16,940", "11,599", "4,500", "536", "79,232", "2.4"):
+              assert required in results, f"Missing result figure: {required}"
+          engine = Path("ENGINE_REVISION").read_text(encoding="utf-8").strip()
+          for document in (Path("INSTALL.md"), Path("docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md")):
+              assert engine in document.read_text(encoding="utf-8"), f"{document} does not name the pinned Engine {engine}"
+          print(f"Checked {len(docs)} Markdown pages and {len(files) - len(docs)} data and script files")
+          PY
+      - name: Read pinned Engine revision
+        id: engine-pin
+        run: echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned FAIRmorph Engine
+        uses: actions/checkout@v4
+        with:
+          repository: FAIRmorph/fairmorph-engine
+          ref: ${{ steps.engine-pin.outputs.sha }}
+          path: dependencies/fairmorph-engine
+          persist-credentials: false
+      - name: Checkout pinned CS-PHOC repository
+        uses: actions/checkout@v4
+        with:
+          repository: us-amlr/cs-phoc
+          ref: 64f0b77e631c711c681306bbb56a7636ae91a471
+          path: dependencies/cs-phoc
+          persist-credentials: false
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned Engine
+        run: python -m pip install -e dependencies/fairmorph-engine
+      - name: Run the validation
+        run: python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
+      - name: Reject executable files inside the generated project
+        shell: bash
+        run: |
+          if find validation-output/cs-phoc.fairmorph -type f \( -name '*.py' -o -name '*.sh' -o -name '*.ps1' -o -name '*.js' -o -name '*.ts' \) | grep -q .; then
+            echo "::error::Executable file found inside the generated FAIRmorph project"
+            exit 1
+          fi
+      - name: Upload the validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs-phoc-validation-report
+          path: validation-output/validation-report.json
+          retention-days: 14

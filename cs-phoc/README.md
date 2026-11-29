@@ -1,27 +1,17 @@
-# CS-PHOC: real-data validation case
+# CS-PHOC: the real-data case
 
-This is the **dataset-specific test fixture** for the FAIRmorph Engine proof of concept. Start with the [validation results](validation/README.md), then consult the [reproduction guide](../docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md) for the complete data flow, exact commands and scientific caveats. The [repository overview](../README.md) explains the distinct roles of the original research, the Engine, this validation code and the Workbench.
+[CS-PHOC](https://doi.org/10.48361/gklk1u) is a published dataset of weekly seal census counts at Cape Shirreff, Livingston Island, Antarctica, by US AMLR and INACH (Woodman et al., 2024, [Sci Data 11, 895](https://doi.org/10.1038/s41597-024-03744-9)). This directory holds everything the [validation](validation/README.md) uses besides the Engine and the upstream repository.
 
-The original [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc/tree/64f0b77e631c711c681306bbb56a7636ae91a471) CSVs are **not** included here. The test checks them out at an immutable commit and imports them unchanged. See [source attribution and licensing](../THIRD-PARTY-NOTICES.md).
-
-## What is in this directory?
-
-| Path | Purpose |
+| Path | What it is |
 | --- | --- |
-| `configurations/drafts/rules-technical.json` | Engine rule file: the technical steps and 23 field definitions – English AI-assisted descriptions with limitations; data types, missing values and the meaning of zero from the CS-PHOC data README. Confirmed only by the test runner's automated identity, **not** by a person. Resource IDs are placeholders until assigned by actual import. |
-| `configurations/drafts/dataset-metadata.json` | Unapproved dataset metadata draft. |
-| [Test export specification](validation/TEST-EXPORTS.md) | CS-PHOC-specific Event/Occurrence, TSV and GeoJSON transformation rules and technical limitations. |
-| `validation/source-baseline.json` | Source-derived expected row counts and Git blob identities; **not an Engine RUN result**. |
-| [Validation results](validation/README.md) | Checked outcomes, export specifications, independent audit and interpretation limits. |
+| [`example/`](example/README.md) | The example kit: the two published CSV files and the prepared rule file with `pup_count` left open. The Workbench demonstrator bundles this folder. |
+| `answers/` | Two answers for `pup_count`: the one documented by the authors, and "empty means no pups present" |
+| `dataset-metadata.json` | Title, creators, abstract, licence and contact, taken from the authors' EML |
+| `assumptions.json` | The authors' statements that the result is checked against, with their sources |
+| `source.json` | Pinned upstream commit, Git object IDs and SHA-256 of every input and of the published archive |
+| `reference/ipt-v2.4/dwca.zip` | The authors' published Darwin Core Archive, version 2.4, unchanged |
+| [`validation/`](validation/README.md) | The results |
 
-## At a glance
+The rule file and the answers are the only places where decisions live. The 22 prepared field descriptions were drafted with AI assistance and are labelled as such; their types, missing values and the meaning of zero, the processing steps and the Darwin Core mapping follow the authors' README and scripts. They are prepared once for this dataset and are not FAIRmorph defaults.
 
-- **Real input:** 322 survey-window records, 2,144 count records; 16,940 nonblank category values, 4,500 blanks, 11,599 explicit zeros, sum 79,232.
-- **Engine actually demonstrated:** Unchanged source import, pinned and verifiable RUN/2 using generic unpivot/filter/join operators, refusal of the RUN until the rule file is confirmed, and typed reading of all 23 fields with a field audit (no rejected or out-of-limit values; 4,500 empty category cells kept as missing, not zero).
-- **This repository's test transformation:** 536 site-specific Events, 16,940 category Occurrences, 16,940 PANGAEA-preparation TSV rows and 536 representative GeoJSON site-event points.
-- **Independent audit:** All source-recorded cells versus exported tabular files, seven targeted samples, Event references and spatial values, ZIP integrity and TDWG `meta.xml` XSD.
-- **Not demonstrated:** Complete Workbench UI flow, generic Engine publication export, formally approved scientific field/mapping decisions or a publication-ready package.
-
-The AI-assisted descriptions are labelled **“AI Description — added by FAIRmorph”** and were not written, reviewed, approved or endorsed by the CS-PHOC authors/owners. FAIRmorph Engine and Workbench do not depend on AI.
-
-To reproduce, follow **[the reviewer guide](../docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md#4-reproduce-the-full-outcome)**. Generated source objects, projects and export files must remain outside the repository history.
+Licences: the CS-PHOC files are CC0 1.0; see [third-party notices](../THIRD-PARTY-NOTICES.md).

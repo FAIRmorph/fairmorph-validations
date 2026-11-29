@@ -1,0 +1,3 @@
+# The example files and the published archive are compared byte for byte.
+cs-phoc/example/*.csv -text
+*.zip binary
