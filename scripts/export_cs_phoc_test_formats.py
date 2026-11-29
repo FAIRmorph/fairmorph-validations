@@ -83,55 +83,25 @@ def source_resources(project, cfg):
     return result
 
 
-def validate_field_drafts(project, resources):
-    file = project / "validation/phase-b-field-drafts.json"
-    if not file.is_file():
-        raise ValueError("Phase B.4 registration evidence not found")
-    evidence = load_json(file)
-    if (
-        evidence.get("field_count") != 23
-        or evidence.get("review_status") != "unreviewed"
-        or evidence.get("scientific_approval") is not False
-        or len(evidence.get("fields", [])) != 23
-    ):
-        raise ValueError("Expected 23 unreviewed, clearly non-approved field drafts")
+def validate_field_suggestions(project, run_id, resources):
+    """The RUN's rule file carries 23 AI-assisted field suggestions, none confirmed."""
+    run_dir, manifest = verified_run(project, run_id)
+    rules = load_json(run_dir / "configuration.snapshot.json")
     for role in ("events", "counts"):
-        if evidence["source_resource_ids"][role] != resources[role]["id"]:
-            raise ValueError(f"Field drafts bind to different {role} resource")
-    catalog = project / "catalog/catalog.sqlite"
-    with sqlite3.connect(f"file:{catalog.resolve()}?mode=ro", uri=True) as con:
-        total = con.execute("SELECT COUNT(*) FROM current_field_definitions").fetchone()[0]
-        if total != 23:
-            raise ValueError("Expected exactly 23 current registry definitions")
-        seen = set()
-        for field in evidence["fields"]:
-            field_id, revision_id = field["source_field_id"], field["revision_id"]
-            if field_id in seen:
-                raise ValueError("Repeated field in Phase B.4 evidence")
-            seen.add(field_id)
-            row = con.execute(
-                "SELECT d.content_json, d.content_sha256 FROM current_field_definitions c "
-                "JOIN field_definition_revisions d ON d.revision_id = c.revision_id "
-                "WHERE c.source_field_id=? AND c.revision_id=?",
-                (field_id, revision_id),
-            ).fetchone()
-            if row is None or row[1] != field["content_sha256"]:
-                raise ValueError("Phase B.4 revision evidence differs from active Engine registry")
-            definition = json.loads(row[0])
-            if (
-                definition.get("language") != "en"
-                or definition.get("review_status") != "unreviewed"
-                or definition.get("semantic_status") != "partially_defined"
-                or "AI Description — added by FAIRmorph" not in definition.get("notes", "")
-            ):
-                raise ValueError("Unexpected registered field semantics or attribution")
-            reviews = con.execute(
-                "SELECT COUNT(*) FROM field_definition_reviews WHERE revision_id=?",
-                (revision_id,),
-            ).fetchone()[0]
-            if reviews:
-                raise ValueError("A registered source field has a separate review; do not silently treat it as an unreviewed PoC draft")
-    return sha(file)
+        if rules["resources"][role]["resource_id"] != resources[role]["id"]:
+            raise ValueError(f"Rule file binds to a different {role} resource")
+    fields = rules["fields"]
+    if len(fields) != 23 or any(
+        f["fairmorph"]["status"] != "unresolved"
+        or f["fairmorph"].get("suggestion", {}).get("origin") != "ai_assistance"
+        or "AI Description — added by FAIRmorph" not in f["fairmorph"].get("basis", "")
+        for f in fields
+    ):
+        raise ValueError("Expected 23 unresolved, AI-assisted field suggestions")
+    approval = load_json(run_dir / "inputs.snapshot.json")["approval"]
+    if any(f["confirmation"] is not None for f in approval["fields"]):
+        raise ValueError("A field suggestion is confirmed; do not treat it as an unreviewed suggestion")
+    return manifest["configuration_sha256"]
 
 
 def build_rows(events_source, counts_source, cfg):
@@ -334,7 +304,7 @@ def geojson(event_rows, event_properties, cfg):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, required=True, help="Existing registered Phase B.4 FAIRmorph project")
+    parser.add_argument("--project", type=Path, required=True, help="Existing FAIRmorph project with a verified RUN")
     parser.add_argument("--run-id", required=True, help="Existing immutable, verified generic RUN/2")
     parser.add_argument("--output", type=Path, required=True, help="New, nonexistent TEST output directory")
     args = parser.parse_args()
@@ -344,7 +314,7 @@ def main():
         parser.error("Output must be a NEW, nonexistent directory; existing output is never overwritten")
     cfg = load_json(CONFIG_PATH)
     resources = source_resources(project, cfg)
-    registry_sha = validate_field_drafts(project, resources)
+    rules_sha = validate_field_suggestions(project, args.run_id, resources)
     sources, counts, events, occ, tsv, event_properties, oracle = build_rows(
         resources["events"]["path"], resources["counts"]["path"], cfg
     )
@@ -395,7 +365,8 @@ def main():
             "status": "passed", "scientific_approval": False, "publication_ready": False,
             "export_formats": ["dwca/1", "pangaea-preparation-tsv", "geojson/rfc7946"],
             "source_run_id": args.run_id, "run_manifest_sha256": run_sha,
-            "phase_b_field_evidence_sha256": registry_sha,
+            "rules_sha256": rules_sha,
+            "unconfirmed_field_suggestions": 23,
             "projection_config_sha256": sha(CONFIG_PATH),
             "source_resource_ids": {role: r["id"] for role, r in resources.items()},
             "source_sha256": cfg["source_sha256"],

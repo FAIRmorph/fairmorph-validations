@@ -28,7 +28,7 @@ The exports are test-only (`publication_ready: false`). Technical correctness fo
 | Layer | Provided by | Role in this test |
 | --- | --- | --- |
 | **Original CS-PHOC data** | [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc) | Two pinned, unmodified source CSVs |
-| **FAIRmorph Engine** | [Engine repository](https://github.com/FAIRmorph/fairmorph-engine) | Import, a generic pipeline, a verified RUN and unreviewed field-definition drafts |
+| **FAIRmorph Engine** | [Engine repository](https://github.com/FAIRmorph/fairmorph-engine) | Import, a rule file with 23 unconfirmed field suggestions, generic steps and a verified RUN |
 | **Dataset-specific code** | This repository | Test exports (DwC-A, TSV, GeoJSON) and the independent audit |
 | **FAIRmorph Workbench** | [Workbench repository](https://github.com/FAIRmorph/fairmorph-workbench) | Not part of this test |
 
@@ -40,7 +40,6 @@ Requires **Python 3.11+** and Git. The [reproduction guide](docs/CS-PHOC-REPRODU
 
 ```bash
 python scripts/run_cs_phoc.py --upstream dependencies/cs-phoc --project validation-output/cs-phoc.fairmorph
-python scripts/register_cs_phoc_field_drafts.py --project validation-output/cs-phoc.fairmorph --apply
 RUN_ID=$(python -c 'import json,glob; files=glob.glob("artifacts/*-result.json"); assert len(files)==1, files; print(json.load(open(files[0]))["run_id"])')
 python scripts/export_cs_phoc_test_formats.py --project validation-output/cs-phoc.fairmorph --run-id "$RUN_ID" --output validation-output/cs-phoc-test-exports
 python scripts/audit_cs_phoc_test_exports.py --project validation-output/cs-phoc.fairmorph --exports validation-output/cs-phoc-test-exports --report validation-output/cs-phoc-final-content-audit.json
@@ -50,7 +49,7 @@ A successful audit reports `status: passed`.
 
 ## AI use and licences
 
-The English field descriptions for this test were drafted with AI assistance, are labelled **"AI Description — added by FAIRmorph"** and remain unreviewed drafts. The original CS-PHOC authors did not write, review or endorse them. The Engine and Workbench do not use AI to interpret data.
+The English field descriptions for this test were drafted with AI assistance, are labelled **"AI Description — added by FAIRmorph"** and are stored in the rule file as unconfirmed suggestions (`unresolved`, origin `ai_assistance`). The original CS-PHOC authors did not write, review or endorse them. The Engine and Workbench do not use AI to interpret data.
 
 Validation code and documentation: [Apache 2.0](LICENSE). The CS-PHOC source data keep their [CC0 1.0](THIRD-PARTY-NOTICES.md) designation; please cite the original data and publication. Generated projects, source objects and bulk exports are not committed.
 

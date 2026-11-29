@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """External CS-PHOC validation runner; never placed inside a FAIRmorph project.
 
-Requires the pinned FAIRmorph Engine and Polars. The runner confirms only the
-technical rule set (unpivot, omit empty cells, join); it confirms no field meaning
-and creates no scientific approval.
+Requires the pinned FAIRmorph Engine and Polars. The rule file carries 23
+AI-assisted field suggestions, all `unresolved` and unconfirmed. The runner
+confirms only the technical rule set (unpivot, omit empty cells, join); it
+confirms no field meaning and creates no scientific approval.
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ import polars as pl
 from fairmorph_engine.core.project import initialize_project, import_resource, register_package
 from fairmorph_engine.core.pipeline_run import register_pipeline
 from fairmorph_engine.core.project_execution import select_project_rules, execute_project_run
-from fairmorph_engine.core.rules import confirm
+from fairmorph_engine.core.rules import approval_status, confirm
 from fairmorph_engine.core.export import verify_project
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +64,12 @@ def main():
     )
     shutil.copyfile(REFERENCE / "configurations/drafts/dataset-metadata.json", drafts / "dataset-metadata.json")
     sha = register_pipeline(project, template)["rules_sha256"]
-    confirm(project, sha, "fairmorph-validations (automated technical check)")
+    suggested = [f for f in template["fields"] if f["fairmorph"].get("suggestion", {}).get("origin") == "ai_assistance"]
+    assert len(template["fields"]) == len(suggested) == 23, "Expected 23 AI-assisted field suggestions"
+    assert all(f["fairmorph"]["status"] == "unresolved" for f in suggested), "AI suggestions must stay unresolved"
+    approval = confirm(project, sha, "fairmorph-validations (automated technical check)")
+    assert approval["rule_set"]["confirmation"] is not None, approval["rule_set"]
+    assert all(f["confirmation"] is None and not f["used_by"] for f in approval["fields"]), "A field was confirmed or used"
     select_project_rules(project, sha)
     run = execute_project_run(project)
     verification = verify_project(project)
@@ -91,6 +97,9 @@ def main():
     assert verification["completed_runs"] == 1, verification
     assert verification["source_objects"] == 2, verification
     assert len(virtual["resources"]) == 2
+    summary = json.loads((project / "runs" / run["run_id"] / "audit/summary.json").read_text(encoding="utf-8"))
+    assert len(summary["fields"]) == 23 and not any(f["confirmed"] for f in summary["fields"]), summary["fields"]
+    assert approval_status(project, sha)["fields"] == approval["fields"]
 
     evidence = {
         "phase": "A",
@@ -101,6 +110,8 @@ def main():
         "source_resource_ids": {role: item["resource_id"] for role, item in imported.items()},
         "package_id": virtual["package_id"],
         "rules_sha256": sha,
+        "suggested_fields": len(suggested),
+        "confirmed_fields": 0,
         "run_id": run["run_id"],
         **observed,
         "verified": verification["status"],
