@@ -8,9 +8,8 @@ The original [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc/tree/64f0b77
 
 | Path | Purpose |
 | --- | --- |
-| `configurations/drafts/rules-technical.json` | Engine rule file with the technical steps only; no field definitions. Resource IDs are placeholders until assigned by actual import. |
+| `configurations/drafts/rules-technical.json` | Engine rule file: the technical steps and 23 English AI-assisted field suggestions with limitations, all `unresolved` and **not confirmed**. Resource IDs are placeholders until assigned by actual import. |
 | `configurations/drafts/dataset-metadata.json` | Unapproved dataset metadata draft. |
-| `configurations/drafts/source-field-definitions.ai-fairmorph.json` | 23 English AI-assisted source-field descriptions with limitations. **Drafts, not reviewed or approved.** |
 | [Test export specification](validation/TEST-EXPORTS.md) | CS-PHOC-specific Event/Occurrence, TSV and GeoJSON transformation rules and technical limitations. |
 | `validation/source-baseline.json` | Source-derived expected row counts and Git blob identities; **not an Engine RUN result**. |
 | [Validation results](validation/README.md) | Checked outcomes, export specifications, independent audit and interpretation limits. |
@@ -18,7 +17,7 @@ The original [US AMLR / CS-PHOC](https://github.com/us-amlr/cs-phoc/tree/64f0b77
 ## At a glance
 
 - **Real input:** 322 survey-window records, 2,144 count records; 16,940 nonblank category values, 4,500 blanks, 11,599 explicit zeros, sum 79,232.
-- **Engine actually demonstrated:** Unchanged source import, pinned and verifiable RUN/2 using generic unpivot/filter/join operators, and registration of 23 **unreviewed** SourceFieldDefinition drafts.
+- **Engine actually demonstrated:** Unchanged source import, pinned and verifiable RUN/2 using generic unpivot/filter/join operators, and a rule file whose 23 field suggestions stay **unconfirmed** and are therefore not applied.
 - **This repository's test transformation:** 536 site-specific Events, 16,940 category Occurrences, 16,940 PANGAEA-preparation TSV rows and 536 representative GeoJSON site-event points.
 - **Independent audit:** All source-recorded cells versus exported tabular files, seven targeted samples, Event references and spatial values, ZIP integrity and TDWG `meta.xml` XSD.
 - **Not demonstrated:** Complete Workbench UI flow, generic Engine publication export, formally approved scientific field/mapping decisions or a publication-ready package.

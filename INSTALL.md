@@ -31,7 +31,7 @@ python -m pip install -e dependencies/fairmorph-engine
 
 ## Reproduce and audit
 
-The authoritative [CS-PHOC reproduction and results guide](docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md) gives the exact run, field-draft registration, dataset-specific export and independent audit commands, including the expected values and limits. Follow those instructions in **new, nonexistent** output directories.
+The authoritative [CS-PHOC reproduction and results guide](docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md) gives the exact run, dataset-specific export and independent audit commands, including the expected values and limits. Follow those instructions in **new, nonexistent** output directories.
 
 For automated coverage, see [FAIRmorph validation runs](https://github.com/FAIRmorph/fairmorph-validations/actions) and the [validation results overview](cs-phoc/validation/README.md). A passing technical audit does **not** establish scientific approval or production readiness; the test exports remain `publication_ready: false`.
 

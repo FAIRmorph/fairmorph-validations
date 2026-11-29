@@ -2,7 +2,7 @@
 
 This is the **reviewer-oriented guide** to the FAIRmorph CS-PHOC test case. It separates the original research observations, generic Engine processing and dataset-specific validation code, then shows exactly what passed, what remains unapproved and how to reproduce the results. For a concise result overview, begin with the [CS-PHOC validation results](../cs-phoc/validation/README.md).
 
-**Conclusion:** The real-data, dataset-specific **technical proof of concept passed**: immutable source import, generic Engine RUN/2, locally registered field-description drafts, reproducible test exports, and independent content auditing. **Not demonstrated:** complete Workbench operation, generic publication processing for other datasets, independently approved scientific semantics, or a publishable dataset.
+**Conclusion:** The real-data, dataset-specific **technical proof of concept passed**: immutable source import, generic Engine RUN/2, unconfirmed field suggestions in the rule file, reproducible test exports, and independent content auditing. **Not demonstrated:** complete Workbench operation, generic publication processing for other datasets, independently approved scientific semantics, or a publishable dataset.
 
 ## 1. Start with the research dataset, not the software
 
@@ -41,11 +41,9 @@ There are `2,144 × 10 = 21,440` possible count-category cells in the input. **4
 PINNED ORIGINAL CS-PHOC CSVs (external research)
     |
     v
-FAIRmorph Engine: import unchanged CSVs, hash objects, run generic
-  unpivot -> omit nulls -> validated event join -> verified RUN/2
-    |
-    +----> Engine registry: 23 English SourceFieldDefinition drafts
-    |      (unreviewed; no scientific approval)
+FAIRmorph Engine: import unchanged CSVs, hash objects, register the rule file
+  (23 English field suggestions, unconfirmed; only the steps are confirmed),
+  run generic unpivot -> omit nulls -> validated event join -> verified RUN/2
     |
     v
 THIS REPOSITORY: CS-PHOC-specific publication-style projection
@@ -62,7 +60,7 @@ THIS REPOSITORY: independent read-only file/content audit
 FAIRmorph Workbench: NOT invoked or validated by this chain.
 ```
 
-**Engine proof:** Two source objects are imported and registered. The real `fairmorph.pipeline/1` performs generic `table.unpivot/1`, `table.filter/1` (excluding null only), and `table.join/1` (`event_id`, `m:1`). A versioned, immutable RUN/2 is verified. The Engine's registry accepts 23 schema-valid, immutable field-definition **draft revisions**, explicitly **unreviewed**.
+**Engine proof:** Two source objects are imported and registered. The rule file (`fairmorph.rules/1`) performs generic `table.unpivot/1`, `table.filter/1` (excluding null only), and `table.join/1` (`event_id`, `m:1`). A versioned, immutable RUN/2 is verified. The same rule file holds 23 schema-valid field suggestions, all `unresolved` and **unconfirmed**; the Engine therefore does not apply them, and the RUN's audit lists them as unconfirmed.
 
 **Validation-repository proof:** The CS-PHOC-specific exporter derives site-specific Event identifiers, age/sex category Occurrence identifiers, English tabular values, and site GeoJSON features. It checks every count value against the verified generic RUN before writing files. The independent auditor then reads **the written files**, their ZIP members, and original source objects again.
 
@@ -75,12 +73,10 @@ FAIRmorph Workbench: NOT invoked or validated by this chain.
 | File or directory | What it is | Is it authoritative? |
 | --- | --- | --- |
 | `cs-phoc/validation/source-baseline.json` | Independent expected counts, pinned upstream revision and source Git blob IDs | **Reference expectations**, not an Engine output |
-| `cs-phoc/configurations/drafts/rules-technical.json` | Engine rule file (technical steps only, no field definitions) with placeholder resource IDs | **Template**; runner substitutes actual Engine IDs |
+| `cs-phoc/configurations/drafts/rules-technical.json` | Engine rule file with the technical steps, 23 English AI-assisted field suggestions with provenance and caveats, and placeholder resource IDs | **Template**; runner substitutes actual Engine IDs. Steps are confirmed by the runner; field suggestions are **not** confirmed |
 | `cs-phoc/configurations/drafts/dataset-metadata.json` | Proposed dataset title/metadata | **Unapproved draft** |
-| `cs-phoc/configurations/drafts/source-field-definitions.ai-fairmorph.json` | 23 English source-field interpretations, with provenance and caveats | **AI-assisted PoC drafts**, not author-reviewed or formally approved |
 | [Dataset-specific test export rules](../cs-phoc/validation/TEST-EXPORTS.md) | Bounded rules for site split, ten categories, IDs, representative coordinates and target formats | **Dataset-specific configuration**, not a general Engine contract |
-| `scripts/run_cs_phoc.py` | Engine import, generic RUN/2 and baseline checks | **Executable technical test** |
-| `scripts/register_cs_phoc_field_drafts.py` | Preflight and separate `--apply` for 23 unreviewed Engine revisions | **Engine registry test**, no approval |
+| `scripts/run_cs_phoc.py` | Engine import, rule file registration, confirmation of the steps only, generic RUN/2 and baseline checks | **Executable technical test** |
 | `scripts/export_cs_phoc_test_formats.py` | RUN-checked publication-style test files | **Dataset-specific test transformation**, no publication claim |
 | `scripts/audit_cs_phoc_test_exports.py` | Independent inspection of already created files | **Read-only verification** |
 | [Validation results and evidence](../cs-phoc/validation/README.md) | Results summary, technical test export details and independently audited outputs | **Reader-oriented evidence** with explicit scientific limitations |
@@ -116,19 +112,7 @@ python scripts/run_cs_phoc.py \
   --project validation-output/cs-phoc.fairmorph
 ```
 
-The runner rejects an existing destination, verifies source identities and the pipeline values, and writes a project-local technical report plus a small JSON evidence file under `artifacts/`. The machine-generated `run_id` must be **read from the output**, not guessed.
-
-### Register field-description drafts (no approvals)
-
-```bash
-python scripts/register_cs_phoc_field_drafts.py \
-  --project validation-output/cs-phoc.fairmorph
-
-python scripts/register_cs_phoc_field_drafts.py \
-  --project validation-output/cs-phoc.fairmorph --apply
-```
-
-The first call is read-only and should print `preflight_passed`. The second registers 23 immutable, **unreviewed** draft revisions and writes a project-local evidence report. Do not rerun `--apply` on an already registered project; the script intentionally refuses overwrite.
+The runner rejects an existing destination, verifies source identities, that all 23 field suggestions stay unconfirmed, and the RUN values, and writes a project-local technical report plus a small JSON evidence file under `artifacts/`. The machine-generated `run_id` must be **read from the output**, not guessed.
 
 ### Generate three local **test** export formats
 
@@ -172,7 +156,7 @@ Expected console output includes:
 }
 ```
 
-The console also prints the path of the **new** audit JSON. This script reads the originals, source identities, existing project registry/RUN evidence and actual export bytes. It **does not** regenerate or modify exports. The output report path also must not exist.
+The console also prints the path of the **new** audit JSON. This script reads the originals, source identities, the RUN and its rule file and actual export bytes. It **does not** regenerate or modify exports. The output report path also must not exist.
 
 **For an easier independent reproduction:** Use the [validation runs on GitHub Actions](https://github.com/FAIRmorph/fairmorph-validations/actions) and their small downloadable audit reports. CI creates a fresh project using the pinned Engine and source commit; it does not retain original research data or full export files.
 
@@ -209,7 +193,7 @@ The exporter independently compares source category keys/values against the gene
 
 ## 6. What does **not** follow from a pass
 
-1. **No scientific sign-off:** 23 Engine SourceFieldDefinition revisions are `partially_defined` and `unreviewed`. There is no separate approved review event or approved mapping. The FAIRmorph project user's acceptance of bounded drafts is not formal Registry review and is **not** upstream author approval.
+1. **No scientific sign-off:** the 23 field suggestions are `unresolved` and unconfirmed; the Engine does not apply them. There is no confirmation of any field meaning and no approved mapping, and nothing here is upstream author approval.
 2. **No upstream authorship of the added descriptions:** The 23 interpretations were prepared with AI assistance **for this PoC only** and labelled **“AI Description — added by FAIRmorph”**. The original CS-PHOC authors/owners did **not** write, review, approve or endorse them. FAIRmorph Engine and Workbench have **no AI runtime requirement**.
 3. **No general-purpose publication export demonstration:** This case uses dataset-specific export code in this repository, not the Engine's generic `export_dwca()` implementation. No generic PANGAEA or GeoJSON Engine adapter is tested.
 4. **No finished Workbench integration:** The UI does not run this end-to-end sequence; its field-semantic interview, reviewer decisions and publication workflow remain outside this test.

@@ -52,11 +52,16 @@ def audit(project, directory):
             and "AI Description — added by FAIRmorph" in metadata["description_provenance"],
             "Missing FAIRmorph-only AI attribution")
     require(report["projection_config_sha256"] == digest(CFG), "Changed projection config")
-    require(report["phase_b_field_evidence_sha256"] ==
-            digest(project / "validation/phase-b-field-drafts.json"),
-            "Phase B.4 revisions do not match")
     run = project / "runs" / report["source_run_id"] / "manifest.json"
     require(digest(run) == report["run_manifest_sha256"], "Changed RUN manifest")
+    rules_sha = load(run)["configuration_sha256"]
+    rules = load(project / "configurations/rules" / f"{rules_sha}.json")
+    require(report["rules_sha256"] == rules_sha and report["unconfirmed_field_suggestions"] == 23
+            and len(rules["fields"]) == 23
+            and all(f["fairmorph"]["status"] == "unresolved"
+                    and f["fairmorph"]["suggestion"]["origin"] == "ai_assistance"
+                    for f in rules["fields"]),
+            "Rule file field suggestions do not match")
     for name, expected_sha in report["artifacts_sha256"].items():
         require(name in REQUIRED and digest(directory / name) == expected_sha,
                 f"Exported artifact modified: {name}")

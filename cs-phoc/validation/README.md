@@ -30,4 +30,4 @@ For the original research, follow the [CS-PHOC source data and citation informat
 
 ## What remains outside the test
 
-The Engine registers **23 source-field definition drafts** as `unreviewed`; there is no formal reviewer approval or endorsement by the original data authors. The actual conversion into the three output formats is **CS-PHOC-specific code in the validation repository**, not a general-purpose Engine/Workbench export. Technical reproducibility and output consistency therefore remain distinct from **scientific approval, publication readiness and generality across datasets**.
+The rule file carries **23 field suggestions** that remain unconfirmed and are not applied to the data; there is no confirmation or endorsement by the original data authors. The actual conversion into the three output formats is **CS-PHOC-specific code in the validation repository**, not a general-purpose Engine/Workbench export. Technical reproducibility and output consistency therefore remain distinct from **scientific approval, publication readiness and generality across datasets**.
