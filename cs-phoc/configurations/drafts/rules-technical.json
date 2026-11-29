@@ -231,7 +231,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -253,7 +253,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -275,7 +275,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -297,7 +297,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -319,7 +319,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -341,7 +341,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -363,7 +363,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -385,7 +385,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -407,7 +407,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
@@ -429,7 +429,7 @@
       "fairmorph": {
         "status": "defined",
         "counting_unit": "individual",
-        "zero_meaning": "true_zero",
+        "zero_meaning": "absence",
         "missing_meanings": {
           "": "No count value recorded for this category in the standardized source CSV; not equivalent to numeric zero."
         },
