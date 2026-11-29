@@ -41,13 +41,19 @@ jobs:
               "CS-PHOC-REPRODUCTION-AND-RESULTS.md"
           ):
               assert required in landing, f"Missing landing page evidence: {required}"
+          engine = Path("ENGINE_REVISION").read_text(encoding="utf-8").strip()
+          for document in (Path("INSTALL.md"), Path("docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md")):
+              assert engine in document.read_text(encoding="utf-8"), f"{document} does not name the pinned Engine {engine}"
           print(f"Checked {len(docs)} public Markdown pages and their local links")
           PY
+      - name: Read pinned Engine revision
+        id: engine-pin
+        run: echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"
       - name: Checkout pinned FAIRmorph Engine
         uses: actions/checkout@v4
         with:
           repository: FAIRmorph/fairmorph-engine
-          ref: c84b6f87585bab1237d6383cd3a47311f57250c2
+          ref: ${{ steps.engine-pin.outputs.sha }}
           path: dependencies/fairmorph-engine
           persist-credentials: false
       - name: Checkout pinned CS-PHOC originals
