@@ -1,0 +1,57 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "identifier": "org.fairmorph.validations",
+  "name": "FAIRmorph Validations",
+  "description": "Independent, reproducible tests of the FAIRmorph Engine with real research data: the published CS-PHOC files, run through the Engine with the authors' documented answers, compared with the archive the authors published.",
+  "license": [
+    "https://spdx.org/licenses/Apache-2.0",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Titus",
+      "familyName": "Keuler"
+    }
+  ],
+  "copyrightHolder": [
+    {
+      "@type": "Person",
+      "givenName": "Titus",
+      "familyName": "Keuler"
+    }
+  ],
+  "copyrightYear": 2026,
+  "dateCreated": "2026-11-11",
+  "developmentStatus": "https://www.repostatus.org/#wip",
+  "isAccessibleForFree": true,
+  "codeRepository": "https://github.com/fairmorph/fairmorph-validations",
+  "issueTracker": "https://github.com/fairmorph/fairmorph-validations/issues",
+  "contIntegration": "https://github.com/fairmorph/fairmorph-validations/actions/workflows/cs-phoc.yml",
+  "url": "https://www.fairmorph.org",
+  "readme": "https://github.com/fairmorph/fairmorph-validations/blob/main/README.md",
+  "buildInstructions": "https://github.com/fairmorph/fairmorph-validations/blob/main/INSTALL.md",
+  "documentation": "https://github.com/fairmorph/fairmorph-validations/blob/main/docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md",
+  "relatedLink": [
+    "https://github.com/fairmorph/fairmorph-engine",
+    "https://github.com/fairmorph/fairmorph-workbench"
+  ],
+  "programmingLanguage": [
+    "Python"
+  ],
+  "runtimePlatform": [
+    "Python >=3.11"
+  ],
+  "softwareRequirements": [
+    "https://github.com/fairmorph/fairmorph-engine/tree/ecb739128d5196760eef848c2f73f67859de9bbb"
+  ],
+  "applicationCategory": "Software validation with real research data",
+  "keywords": [
+    "biodiversity-data",
+    "darwin-core",
+    "real-data-validation",
+    "reproducible-workflows",
+    "fair-data"
+  ]
+}
