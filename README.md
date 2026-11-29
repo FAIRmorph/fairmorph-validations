@@ -8,7 +8,7 @@
 
 ## Result
 
-The test with the public **CS-PHOC** Antarctic seal census **passes**. The authors' two published CSV files and their documented answers go in; the Engine's Darwin Core Archive comes out and equals the authors' published archive, record by record and term by term. The original files stay unchanged, and every RUN verifies against its recorded inputs and checksums. The whole test runs in [GitHub Actions](https://github.com/FAIRmorph/fairmorph-validations/actions) from pinned sources.
+The test with the public **CS-PHOC** Antarctic seal census **passes**. The authors' two published CSV files and their documented answers go in; the Engine's Darwin Core Archive comes out and equals the authors' published archive, record by record, in 30 of its 31 terms; the remaining term, `dynamicProperties`, is not compared because the published value is not valid JSON. The original files stay unchanged, and every RUN verifies against its recorded inputs and checksums. The whole test runs in [GitHub Actions](https://github.com/FAIRmorph/fairmorph-validations/actions) from pinned sources.
 
 ## How the test works
 
