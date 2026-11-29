@@ -94,7 +94,7 @@ These commands are designed for a **fresh clone**. Use Bash in a shell with `pyt
 mkdir -p dependencies
 
 git clone https://github.com/FAIRmorph/fairmorph-engine.git dependencies/fairmorph-engine
-git -C dependencies/fairmorph-engine checkout 0cd0500eaf827e5fb5335cedb89da5cea865ba99
+git -C dependencies/fairmorph-engine checkout 0249385abcd68951744480a2f665c74f466c8720
 
 git clone https://github.com/us-amlr/cs-phoc.git dependencies/cs-phoc
 git -C dependencies/cs-phoc checkout 64f0b77e631c711c681306bbb56a7636ae91a471
