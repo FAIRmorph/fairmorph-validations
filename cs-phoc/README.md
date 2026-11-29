@@ -12,6 +12,6 @@
 | `reference/ipt-v2.4/dwca.zip` | The authors' published Darwin Core Archive, version 2.4, unchanged |
 | [`validation/`](validation/README.md) | The results |
 
-The rule file and the answers are the only places where decisions live. The 22 prepared field descriptions were drafted with AI assistance and are labelled as such; their types, missing values and the meaning of zero, the processing steps and the Darwin Core mapping follow the authors' README and scripts. They are prepared once for this dataset and are not FAIRmorph defaults.
+The rule file and the answers are the only places where decisions live. The 22 prepared field descriptions were drafted with AI assistance, are labelled as such and were reviewed by the FAIRmorph maintainer; their types, limits, missing values and the meaning of zero, the processing steps and the Darwin Core mapping follow the authors' README and scripts. They are prepared once for this dataset and are not FAIRmorph defaults.
 
 Licences: the CS-PHOC files are CC0 1.0; see [third-party notices](../THIRD-PARTY-NOTICES.md).
