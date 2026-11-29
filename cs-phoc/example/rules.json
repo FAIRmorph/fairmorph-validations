@@ -87,6 +87,7 @@
       "missingValues": [],
       "fairmorph": {
         "status": "defined",
+        "unit": "day",
         "zero_meaning": "measured_value",
         "basis": "AI Description — added by FAIRmorph. AI-assisted interpretation of the CS-PHOC documentation at commit 64f0b77; not written, reviewed, approved or endorsed by CS-PHOC authors, owners or maintainers. Reviewed by the FAIRmorph maintainer on 2026-11-29. Source-derived: all 322 values equal end minus start plus one day. The README documents a conflicting shorthand; no assertion about field-hours or actual effort. Data type integer: the CS-PHOC data README (data/manuscript/README.md at 64f0b77) describes it as 'The number of days of the census'; the type is derived from this description, not stated.",
         "suggestion": {
