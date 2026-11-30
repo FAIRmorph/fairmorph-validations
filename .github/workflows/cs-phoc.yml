@@ -13,7 +13,7 @@ jobs:
     name: Software metadata
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: FAIRmorph/.github/actions/software-metadata@main
@@ -25,7 +25,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout validation repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check public documentation
@@ -58,14 +58,14 @@ jobs:
         id: engine-pin
         run: echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"
       - name: Checkout pinned FAIRmorph Engine
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: FAIRmorph/fairmorph-engine
           ref: ${{ steps.engine-pin.outputs.sha }}
           path: dependencies/fairmorph-engine
           persist-credentials: false
       - name: Checkout pinned CS-PHOC repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: us-amlr/cs-phoc
           ref: 64f0b77e631c711c681306bbb56a7636ae91a471
