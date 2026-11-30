@@ -1,0 +1,130 @@
+name: CS-PHOC real-data validation (reusable)
+
+# The validation itself: the authors' published CS-PHOC files run through the Engine
+# command line, compared with the archive the authors published. Called by this
+# repository's CI with the pinned Engine, and by the Engine on its pull requests with the
+# Engine commit under review: there it checks out this repository at main and shows early
+# whether a pin update would pass.
+on:
+  workflow_call:
+    inputs:
+      engine-revision:
+        description: Engine commit to validate; empty for the one in ENGINE_REVISION
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: CS-PHOC real-data validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout validation repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FAIRmorph/fairmorph-validations
+          # Its own runs validate their commit; a call from the Engine validates main.
+          ref: ${{ github.repository == 'FAIRmorph/fairmorph-validations' && github.ref || 'main' }}
+          persist-credentials: false
+      - name: Check public documentation
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          docs = [Path("README.md"), Path("INSTALL.md"), Path("THIRD-PARTY-NOTICES.md"),
+                  *Path("docs").rglob("*.md"), *Path("cs-phoc").rglob("*.md")]
+          files = docs + [*Path("cs-phoc").rglob("*.json"), *Path("scripts").rglob("*.py")]
+          legacy = re.compile(r"\bphase[ -]?[a-c](?:[ .-]|\b)|\b[bc][.][1-4]\b|\bc1-c4\b|\bv0[.]1[23]\b|\bRUN/2\b", re.I)
+          for document in files:
+              text = document.read_text(encoding="utf-8")
+              assert not legacy.search(text), f"Historical stage label in {document}"
+          for document in docs:
+              for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
+                  target = link.split("#", 1)[0].strip()
+                  if target and "://" not in target and not (document.parent / target).exists():
+                      raise AssertionError(f"Broken documentation link in {document}: {link}")
+          results = Path("cs-phoc/validation/README.md").read_text(encoding="utf-8")
+          for required in ("Result: passed", "16,940", "11,599", "4,500", "536", "79,232", "2.4"):
+              assert required in results, f"Missing result figure: {required}"
+          for document in (Path("INSTALL.md"), Path("docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md")):
+              text = document.read_text(encoding="utf-8")
+              assert "ENGINE_REVISION" in text, f"{document} does not point to ENGINE_REVISION"
+              assert not re.search(r"fairmorph-engine checkout [0-9a-f]{7,}|FAIRmorph Engine \| `[0-9a-f]{7,}`", text), \
+                  f"{document} names an Engine commit; point to ENGINE_REVISION instead"
+          print(f"Checked {len(docs)} Markdown pages and {len(files) - len(docs)} data and script files")
+          PY
+      - name: Engine revision (pinned, or the commit the Engine passes in)
+        id: engine-pin
+        env:
+          OVERRIDE: ${{ inputs.engine-revision }}
+        run: |
+          if [ -n "$OVERRIDE" ]; then echo "sha=$OVERRIDE" >> "$GITHUB_OUTPUT"
+          else echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"; fi
+      - name: Checkout pinned FAIRmorph Engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FAIRmorph/fairmorph-engine
+          ref: ${{ steps.engine-pin.outputs.sha }}
+          path: dependencies/fairmorph-engine
+          persist-credentials: false
+      - name: Checkout pinned CS-PHOC repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: us-amlr/cs-phoc
+          ref: 64f0b77e631c711c681306bbb56a7636ae91a471
+          path: dependencies/cs-phoc
+          persist-credentials: false
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install pinned Engine from its hashed locks
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r dependencies/fairmorph-engine/requirements/runtime.txt
+          python -m pip install --no-deps -e dependencies/fairmorph-engine
+      - name: Run the validation
+        run: python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
+      - name: Reject executable files inside the generated project
+        shell: bash
+        run: |
+          if find validation-output/cs-phoc.fairmorph -type f \( -name '*.py' -o -name '*.sh' -o -name '*.ps1' -o -name '*.js' -o -name '*.ts' \) | grep -q .; then
+            echo "::error::Executable file found inside the generated FAIRmorph project"
+            exit 1
+          fi
+      - name: Validation checks in the job summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          path = Path("validation-output/validation-report.json")
+          if not path.exists():
+              print("## CS-PHOC real-data validation\n\nNo validation report was written.")
+              raise SystemExit
+          report = json.loads(path.read_text(encoding="utf-8"))
+          print(f"## CS-PHOC real-data validation: {report['status']}\n")
+          print(f"Engine {report['engine']} at `{report['engine_revision']}`, "
+                f"CS-PHOC upstream `{report['upstream_commit'][:7]}`, "
+                f"published archive {report['published_archive']['version']} "
+                f"(DOI {report['published_archive']['doi']}). "
+                "Not a scientific approval of the dataset or the answers.\n")
+          print("| Check | Result |\n|---|---|")
+          for name, passed in report["checks"].items():
+              print(f"| `{name}` | {'passed' if passed else '**failed**'} |")
+          PY
+      - name: Upload the validation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cs-phoc-validation-report
+          path: validation-output/validation-report.json
+          retention-days: 14
