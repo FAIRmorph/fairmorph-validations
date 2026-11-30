@@ -5,12 +5,17 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   metadata:
     name: Software metadata
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: FAIRmorph/.github/actions/software-metadata@main
 
   validate:
@@ -20,7 +25,9 @@ jobs:
       contents: read
     steps:
       - name: Checkout validation repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Check public documentation
         run: |
           python - <<'PY'
@@ -51,21 +58,21 @@ jobs:
         id: engine-pin
         run: echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"
       - name: Checkout pinned FAIRmorph Engine
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: FAIRmorph/fairmorph-engine
           ref: ${{ steps.engine-pin.outputs.sha }}
           path: dependencies/fairmorph-engine
           persist-credentials: false
       - name: Checkout pinned CS-PHOC repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: us-amlr/cs-phoc
           ref: 64f0b77e631c711c681306bbb56a7636ae91a471
           path: dependencies/cs-phoc
           persist-credentials: false
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
       - name: Install pinned Engine from its hashed locks
@@ -83,7 +90,7 @@ jobs:
           fi
       - name: Upload the validation report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cs-phoc-validation-report
           path: validation-output/validation-report.json
