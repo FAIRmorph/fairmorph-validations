@@ -1,17 +1,19 @@
 # FAIRmorph Validations
 
+[![Real-data validation on main](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml/badge.svg?branch=main&event=push)](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml?query=branch%3Amain+event%3Apush)
+
 **A test of FAIRmorph with real, published research data.**
 
 ## What this repository provides
 
 - **The question:** Can FAIRmorph turn real raw data into exactly what its authors published — without changing anything unnoticed on the way?
-- **The data:** CS-PHOC, a public census of seals in Antarctica. Its authors published both the raw tables and a finished archive on the biodiversity portal OBIS.
+- **The data:** CS-PHOC, a public census of seals in Antarctica. Its authors published both the raw tables and a finished archive on the biodiversity portal OBIS. The same files and decisions are the [Workbench](https://github.com/FAIRmorph/fairmorph-workbench)'s built-in example.
 - **The test:** The raw tables go through FAIRmorph with the authors' own documented decisions, and the result is compared record by record with the authors' archive. The test code itself changes nothing.
 - **The outcome:** The result matches the publication record by record (one of 31 terms cannot be compared), no value was changed unnoticed, and anyone can run the test again.
 
 ## Part of FAIRmorph
 
-[FAIRmorph](https://www.fairmorph.org/) is open-source software that guides ecological researchers from raw field data to documented, checked and reusable data packages. It has three repositories: the [Engine](https://github.com/FAIRmorph/fairmorph-engine) processes and checks the data, the [Workbench](https://github.com/FAIRmorph/fairmorph-workbench) is the desktop app researchers work with, and **Validations** tests the result on real, published data. The CS-PHOC files and decisions used here are also the Workbench's built-in example.
+[FAIRmorph](https://www.fairmorph.org/) is open-source software that guides ecological researchers from raw field data to documented, checked and reusable data packages. [How its parts fit together](https://www.fairmorph.org/guide/overview/#how-the-parts-fit-together).
 
 > **Proof of concept** for an application to Germany's Prototype Fund ([application and six-month plan, German](https://www.fairmorph.org/guide/prototype-fund/)). Passing this test is not a scientific approval and does not make FAIRmorph production software.
 
@@ -65,6 +67,4 @@ The test uses only published, openly licensed data (CC0). Its decisions are conf
 
 ## How FAIRmorph is developed
 
-FAIRmorph is maintained by Titus Keuler. Code and documentation are written with AI assistance (Claude); every change is reviewed and released by the maintainer. The [AI policy](https://github.com/FAIRmorph/.github/blob/main/AI_POLICY.md) says what the assistant does and does not do.
-
-Contributions and questions are welcome — see the [contribution guide](https://github.com/FAIRmorph/.github/blob/main/CONTRIBUTING.md). Validation code and documentation: [Apache License 2.0](LICENSE). The CS-PHOC data, including the copies in this repository, keep their [CC0 1.0](THIRD-PARTY-NOTICES.md) designation; please cite the original dataset and publication.
+[How FAIRmorph is developed](https://www.fairmorph.org/#how-fairmorph-is-developed) and the [contribution guide](https://github.com/FAIRmorph/.github/blob/main/CONTRIBUTING.md). Licensed under the [Apache License 2.0](LICENSE). The CS-PHOC data, including the copies in this repository, keep their [CC0 1.0](THIRD-PARTY-NOTICES.md) designation; please cite the original dataset and publication.
