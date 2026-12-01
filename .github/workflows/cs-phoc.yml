@@ -1,4 +1,4 @@
-name: CS-PHOC real-data validation
+name: CI
 
 on:
   pull_request:
@@ -27,6 +27,7 @@ jobs:
       - uses: FAIRmorph/.github/actions/software-metadata@bcfc2b969a7fb164914ae382fdea812bd512a355
 
   validate:
+    name: Validation
     # Also called by the Engine on its pull requests, with the Engine commit under review.
     uses: ./.github/workflows/validate.yml
 
