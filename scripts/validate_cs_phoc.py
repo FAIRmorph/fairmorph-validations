@@ -247,10 +247,24 @@ def run_and_export(project, sha):
     return run_id, shown, exported
 
 
+def validations_revision():
+    """The commit of this repository the case files come from, or None outside a Git checkout."""
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--upstream", type=Path, required=True, help="Checkout of us-amlr/cs-phoc at the pinned commit")
     parser.add_argument("--output", type=Path, required=True, help="New directory for the project and the report")
+    parser.add_argument(
+        "--engine-revision",
+        help="Commit of the installed Engine, recorded in the report; default: the commit in ENGINE_REVISION",
+    )
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -371,7 +385,8 @@ def main():
         "scientific_approval": False,
         "confirmed_by": TEST_IDENTITY,
         "engine": engine("handshake")["engine_version"],
-        "engine_revision": (ROOT / "ENGINE_REVISION").read_text(encoding="utf-8").strip(),
+        "engine_revision": args.engine_revision or (ROOT / "ENGINE_REVISION").read_text(encoding="utf-8").strip(),
+        "validations_revision": validations_revision(),
         "upstream_commit": source["upstream"]["commit"],
         "published_archive": {k: source["published_archive"][k] for k in ("doi", "version", "sha256")},
         "checks": checks,

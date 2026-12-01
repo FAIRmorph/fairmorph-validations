@@ -95,7 +95,9 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r dependencies/fairmorph-engine/requirements/runtime.txt
           python -m pip install --no-deps -e dependencies/fairmorph-engine
       - name: Run the validation
-        run: python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
+        env:
+          ENGINE_SHA: ${{ steps.engine-pin.outputs.sha }}
+        run: python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output --engine-revision "$ENGINE_SHA"
       - name: Reject executable files inside the generated project
         shell: bash
         run: |
@@ -118,6 +120,7 @@ jobs:
           report = json.loads(path.read_text(encoding="utf-8"))
           print(f"## CS-PHOC real-data validation: {report['status']}\n")
           print(f"Engine {report['engine']} at `{report['engine_revision']}`, "
+                f"case files of FAIRmorph Validations at `{report['validations_revision']}`, "
                 f"CS-PHOC upstream `{report['upstream_commit'][:7]}`, "
                 f"published archive {report['published_archive']['version']} "
                 f"(DOI {report['published_archive']['doi']}). "
@@ -132,4 +135,4 @@ jobs:
         with:
           name: cs-phoc-validation-report
           path: validation-output/validation-report.json
-          retention-days: 14
+          retention-days: 90
