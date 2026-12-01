@@ -1,6 +1,6 @@
 # FAIRmorph Validations
 
-[![Real-data validation on main](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml/badge.svg?branch=main&event=push)](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml?query=branch%3Amain+event%3Apush)
+[![CI on main](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml/badge.svg?branch=main&event=push)](https://github.com/FAIRmorph/fairmorph-validations/actions/workflows/cs-phoc.yml?query=branch%3Amain+event%3Apush)
 
 **A test of FAIRmorph with real, published research data.**
 
