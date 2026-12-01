@@ -46,7 +46,7 @@
     "Python >=3.11"
   ],
   "softwareRequirements": [
-    "https://github.com/fairmorph/fairmorph-engine/tree/ecb739128d5196760eef848c2f73f67859de9bbb"
+    "https://github.com/fairmorph/fairmorph-engine/tree/2b1daa8a3b795110eef5b5657638c9c1080d885d"
   ],
   "applicationCategory": "Software validation with real research data",
   "keywords": [
