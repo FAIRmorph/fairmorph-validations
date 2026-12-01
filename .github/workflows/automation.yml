@@ -1,0 +1,105 @@
+name: Automation
+
+# Follow-up updates by the FAIRmorph automation app and the rules for automatic merges.
+# - engine-updated (sent by the Engine after a push to main whose checks passed): pin
+#   that Engine commit and regenerate the metadata.
+# - github-updated (sent by FAIRmorph/.github): follow its actions and reusable workflows.
+# Each opens a pull request of the app. It merges only when every required check passes,
+# including the real-data validation, and only while it changes nothing but the files
+# listed under allowed-files below.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  repository_dispatch:
+    types: [engine-updated, github-updated]
+  workflow_dispatch:
+    inputs:
+      update:
+        description: What to follow
+        type: choice
+        options: [engine, org-github]
+      revision:
+        description: Full commit SHA to follow
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  automatic-merge:
+    if: github.event_name == 'pull_request'
+    uses: FAIRmorph/.github/.github/workflows/automerge.yml@main
+    with:
+      allowed-files: |
+        ^ENGINE_REVISION$
+        ^CITATION\.cff$
+        ^codemeta\.json$
+        ^\.github/workflows/[^/]+\.ya?ml$
+    secrets: inherit
+
+  engine:
+    name: Follow the Engine
+    if: >-
+      (github.event_name == 'repository_dispatch' && github.event.action == 'engine-updated') ||
+      (github.event_name == 'workflow_dispatch' && inputs.update == 'engine')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: The commit must be on main of the Engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.client_payload.revision || inputs.revision }}
+        run: |
+          status="$(gh api "repos/FAIRmorph/fairmorph-engine/compare/main...$REVISION" --jq .status)"
+          case "$status" in
+            identical|behind) echo "$REVISION is on main of fairmorph-engine." ;;
+            *) echo "::error::$REVISION is not on main of fairmorph-engine ($status); nothing is pinned."; exit 1 ;;
+          esac
+      - name: Token of the automation app
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Checkout Validations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+      - name: Pin the Engine commit
+        env:
+          REVISION: ${{ github.event.client_payload.revision || inputs.revision }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a full commit SHA: $REVISION"; exit 1; }
+          echo "$REVISION" > ENGINE_REVISION
+      - name: Regenerate the software metadata
+        uses: FAIRmorph/.github/actions/software-metadata@main
+        with:
+          write: "true"
+      - name: Open the pull request
+        uses: FAIRmorph/.github/actions/open-update-pr@main
+        with:
+          token: ${{ steps.app.outputs.token }}
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          branch-prefix: automation/engine-pin-
+          revision: ${{ github.event.client_payload.revision || inputs.revision }}
+          paths: ENGINE_REVISION CITATION.cff codemeta.json
+          title: Pin Engine ${{ github.event.client_payload.revision || inputs.revision }}
+          body: |
+            Automated update by the FAIRmorph automation app.
+
+            The Engine's `main` moved to [`${{ github.event.client_payload.revision || inputs.revision }}`](https://github.com/FAIRmorph/fairmorph-engine/commit/${{ github.event.client_payload.revision || inputs.revision }}) and its checks passed. This pull request pins that commit in `ENGINE_REVISION` and regenerates the software metadata. It changes nothing else.
+
+            It merges automatically when every required check passes – above all the CS-PHOC real-data validation against the authors' published archive. A change to any other file switches the automatic merge off; then the maintainer decides.
+
+  org-github:
+    if: >-
+      (github.event_name == 'repository_dispatch' && github.event.action == 'github-updated') ||
+      (github.event_name == 'workflow_dispatch' && inputs.update == 'org-github')
+    uses: FAIRmorph/.github/.github/workflows/pin-org-actions.yml@main
+    with:
+      revision: ${{ github.event.client_payload.revision || inputs.revision }}
+      generated-files: CITATION.cff codemeta.json
+    secrets: inherit

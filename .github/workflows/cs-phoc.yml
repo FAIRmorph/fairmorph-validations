@@ -27,105 +27,8 @@ jobs:
       - uses: FAIRmorph/.github/actions/software-metadata@main
 
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout validation repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check public documentation
-        run: |
-          python - <<'PY'
-          import re
-          from pathlib import Path
-
-          docs = [Path("README.md"), Path("INSTALL.md"), Path("THIRD-PARTY-NOTICES.md"),
-                  *Path("docs").rglob("*.md"), *Path("cs-phoc").rglob("*.md")]
-          files = docs + [*Path("cs-phoc").rglob("*.json"), *Path("scripts").rglob("*.py")]
-          legacy = re.compile(r"\bphase[ -]?[a-c](?:[ .-]|\b)|\b[bc][.][1-4]\b|\bc1-c4\b|\bv0[.]1[23]\b|\bRUN/2\b", re.I)
-          for document in files:
-              text = document.read_text(encoding="utf-8")
-              assert not legacy.search(text), f"Historical stage label in {document}"
-          for document in docs:
-              for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
-                  target = link.split("#", 1)[0].strip()
-                  if target and "://" not in target and not (document.parent / target).exists():
-                      raise AssertionError(f"Broken documentation link in {document}: {link}")
-          results = Path("cs-phoc/validation/README.md").read_text(encoding="utf-8")
-          for required in ("Result: passed", "16,940", "11,599", "4,500", "536", "79,232", "2.4"):
-              assert required in results, f"Missing result figure: {required}"
-          engine = Path("ENGINE_REVISION").read_text(encoding="utf-8").strip()
-          for document in (Path("INSTALL.md"), Path("docs/CS-PHOC-REPRODUCTION-AND-RESULTS.md")):
-              assert engine in document.read_text(encoding="utf-8"), f"{document} does not name the pinned Engine {engine}"
-          print(f"Checked {len(docs)} Markdown pages and {len(files) - len(docs)} data and script files")
-          PY
-      - name: Read pinned Engine revision
-        id: engine-pin
-        run: echo "sha=$(tr -d '[:space:]' < ENGINE_REVISION)" >> "$GITHUB_OUTPUT"
-      - name: Checkout pinned FAIRmorph Engine
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: FAIRmorph/fairmorph-engine
-          ref: ${{ steps.engine-pin.outputs.sha }}
-          path: dependencies/fairmorph-engine
-          persist-credentials: false
-      - name: Checkout pinned CS-PHOC repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: us-amlr/cs-phoc
-          ref: 64f0b77e631c711c681306bbb56a7636ae91a471
-          path: dependencies/cs-phoc
-          persist-credentials: false
-      - name: Set up Python 3.11
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.11"
-      - name: Install pinned Engine from its hashed locks
-        run: |
-          python -m pip install --require-hashes --only-binary=:all: -r dependencies/fairmorph-engine/requirements/runtime.txt
-          python -m pip install --no-deps -e dependencies/fairmorph-engine
-      - name: Run the validation
-        run: python scripts/validate_cs_phoc.py --upstream dependencies/cs-phoc --output validation-output
-      - name: Reject executable files inside the generated project
-        shell: bash
-        run: |
-          if find validation-output/cs-phoc.fairmorph -type f \( -name '*.py' -o -name '*.sh' -o -name '*.ps1' -o -name '*.js' -o -name '*.ts' \) | grep -q .; then
-            echo "::error::Executable file found inside the generated FAIRmorph project"
-            exit 1
-          fi
-      - name: Validation checks in the job summary
-        if: always()
-        shell: bash
-        run: |
-          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          from pathlib import Path
-
-          path = Path("validation-output/validation-report.json")
-          if not path.exists():
-              print("## CS-PHOC real-data validation\n\nNo validation report was written.")
-              raise SystemExit
-          report = json.loads(path.read_text(encoding="utf-8"))
-          print(f"## CS-PHOC real-data validation: {report['status']}\n")
-          print(f"Engine {report['engine']} at `{report['engine_revision']}`, "
-                f"CS-PHOC upstream `{report['upstream_commit'][:7]}`, "
-                f"published archive {report['published_archive']['version']} "
-                f"(DOI {report['published_archive']['doi']}). "
-                "Not a scientific approval of the dataset or the answers.\n")
-          print("| Check | Result |\n|---|---|")
-          for name, passed in report["checks"].items():
-              print(f"| `{name}` | {'passed' if passed else '**failed**'} |")
-          PY
-      - name: Upload the validation report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: cs-phoc-validation-report
-          path: validation-output/validation-report.json
-          retention-days: 14
+    # Also called by the Engine on its pull requests, with the Engine commit under review.
+    uses: ./.github/workflows/validate.yml
 
   required:
     # The one check the ruleset of main requires: it passes only when every job above passed.
@@ -142,3 +45,36 @@ jobs:
           for result in $RESULTS; do
             [ "$result" = "success" ] || exit 1
           done
+
+  notify:
+    # After a push to main that passed and changed the example kit: tell the Workbench,
+    # so the automation app opens a pull request there that copies the new example.
+    name: Notify the Workbench of a changed example
+    if: github.event_name == 'push'
+    needs: [required]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Did the example kit change?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^cs-phoc/(example/|dataset-metadata\.json$)'; then
+            echo "example=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "example=false" >> "$GITHUB_OUTPUT"
+            echo "The example kit did not change; nothing to send." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Send example-updated
+        if: steps.changed.outputs.example == 'true'
+        uses: FAIRmorph/.github/actions/dispatch@main
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          repositories: fairmorph-workbench
+          event-type: example-updated
+          revision: ${{ github.sha }}
