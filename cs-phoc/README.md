@@ -1,6 +1,8 @@
 # The data validation case
 
-[CS-PHOC](https://doi.org/10.48361/gklk1u) is a published dataset of weekly seal census counts at Cape Shirreff, Livingston Island, Antarctica, by US AMLR and INACH (Woodman et al., 2024, [Sci Data 11, 895](https://doi.org/10.1038/s41597-024-03744-9)). This directory holds everything the [validation](validation/README.md) uses besides the Engine and the upstream repository.
+[CS-PHOC](https://doi.org/10.48361/gklk1u) is a published dataset of weekly seal census counts at Cape Shirreff, Livingston Island, Antarctica, by US AMLR and INACH (Woodman et al., 2024, [Sci Data 11, 895](https://doi.org/10.1038/s41597-024-03744-9)). You will find the original datasets there.
+
+ This directory holds everything the [validation](validation/README.md) for the FARImorph project uses besides the Engine and the upstream repository.
 
 | Path | What it is |
 | --- | --- |

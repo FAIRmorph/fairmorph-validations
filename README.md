@@ -21,7 +21,7 @@
 
 The Cape Shirreff Phocid Census ([CS-PHOC](https://github.com/us-amlr/cs-phoc)) is a long-term monitoring programme on Livingston Island, Antarctica. Since the austral summer of 1997/98, the U.S. Antarctic Marine Living Resources Program (NOAA) and the Chilean Antarctic Institute (INACH) have counted the seals hauled out on Cape Shirreff, usually once a week. The data are published under CC0 and described in [Woodman et al. 2024, *Scientific Data*](https://doi.org/10.1038/s41597-024-03744-9).
 
-The data are two linked tables: one row per census (dates, season, research programme, whether the Punta San Telmo area was included) and one row per census, location and species — crabeater, elephant, leopard and Weddell seals — with counts by life stage and sex.
+The data used are two linked tables: one row per census (dates, season, research programme, whether the Punta San Telmo area was included) and one row per census, location and species — crabeater, elephant, leopard and Weddell seals — with counts by life stage and sex.
 
 Why this dataset suits the test:
 
